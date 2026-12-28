@@ -1,0 +1,12 @@
+html[data-sup-auth] body{visibility:hidden!important}
+html[data-sup-auth="pending"]::before{content:"正在驗證 Google 登入… 請稍候。";position:fixed;inset:0;display:grid;place-items:center;z-index:2147483646;background:#edf2f7;color:#16324f;font:600 17px system-ui,sans-serif;text-align:center;padding:2rem}
+.sup-auth-error{visibility:visible!important;position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;z-index:2147483647!important;background:#edf2f7!important;font:16px system-ui,sans-serif!important;padding:20px!important}
+.sup-auth-error-card{max-width:480px;width:100%;background:#fff;padding:24px;border-radius:16px;border:1px solid #d3dce6;color:#16324f;box-sizing:border-box}
+.sup-auth-error-card button,.sup-account button,.sup-account a{font:inherit;border:1px solid #d3dce6;border-radius:8px;background:#fff;color:#16324f;padding:10px 14px;cursor:pointer;text-decoration:none}
+.sup-auth-error-card button{margin-right:8px;margin-top:10px}
+.sup-account{position:fixed!important;right:16px!important;bottom:16px!important;z-index:99999!important;font:14px system-ui,sans-serif!important;color:#16324f!important}
+.sup-account .sup-account-toggle{background:#16324f;color:white;border:0;box-shadow:0 3px 15px #16324f30}
+.sup-account-menu{position:absolute;right:0;bottom:52px;width:245px;max-width:calc(100vw - 32px);background:#fff;box-shadow:0 10px 35px #142c4833;border:1px solid #d3dce6;border-radius:12px;padding:12px;box-sizing:border-box}
+.sup-account-menu[hidden]{display:none!important}
+.sup-account-menu strong,.sup-account-menu small,.sup-account-menu a,.sup-account-menu button{display:block;overflow-wrap:anywhere;text-align:left;margin:6px 0;width:100%;box-sizing:border-box}
+@media print{.sup-account,.sup-auth-error{display:none!important}}
