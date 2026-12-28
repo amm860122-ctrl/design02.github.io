@@ -1,0 +1,2115 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EB06 接地工程施工抽查</title>
+
+<style>
+
+/* 1. 基本版面 */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf1f6;
+    color: #23384c;
+    font-family: "Microsoft JhengHei", sans-serif;
+}
+
+header {
+    background: #15314f;
+    color: white;
+    padding: 24px 4%;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 12px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+main {
+    max-width: 1250px;
+    margin: auto;
+    padding: 16px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #cbd8e5;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+h2, h3 {
+    text-align: center;
+    margin: 12px 0 18px;
+}
+
+/* 2. 按鈕及快速分類 */
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+#years {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.buttons button:first-child {
+    grid-column: 1 / -1;
+}
+
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #bccddd;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+button {
+    background: white;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(.95);
+}
+
+button.active, .primary {
+    background: #15314f;
+    color: white;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 160px;
+}
+
+.muted {
+    color: #657789;
+    font-size: 14px;
+}
+
+.danger, .bad {
+    color: #c62828;
+}
+
+.ok {
+    color: #16803c;
+}
+
+/* 3. 基本資料欄位 */
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+label {
+    display: block;
+}
+
+label input,
+label select,
+label textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+}
+
+textarea {
+    resize: vertical;
+    width: 100%;
+}
+
+/* 4. 接地電阻判定 */
+
+.resistance {
+    border: 1px solid #cbd8e5;
+    background: #f7f9fc;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 16px 0;
+    text-align: center;
+}
+
+#resistanceResult {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.meter {
+    height: 12px;
+    background: #e1e6eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#meterFill {
+    width: 0;
+    height: 100%;
+    background: #16803c;
+    transition: width .2s;
+}
+
+/* 5. 抽查表格 */
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 680px;
+}
+
+th, td {
+    border: 1px solid #aebdcc;
+    padding: 8px;
+    vertical-align: middle;
+}
+
+th {
+    background: #e8eff6;
+}
+
+td textarea {
+    min-height: 65px;
+    border: 0;
+    background: transparent;
+}
+
+td select {
+    width: 100%;
+}
+
+.phase {
+    background: #15314f;
+    color: white;
+    font-weight: bold;
+}
+
+.record {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #d5dfea;
+}
+
+.record .info {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* 6. 統計卡片 */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.stat {
+    border: 1px solid #cbd8e5;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 5px;
+}
+
+/* 7. 施工照片 */
+
+.photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.photo {
+    border: 1px solid #aebdcc;
+    padding: 8px;
+}
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    background: #f4f6f8;
+}
+
+.photo input {
+    width: 100%;
+    margin: 8px 0;
+}
+
+.print-value {
+    display: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.filtered {
+    display: none;
+}
+
+/* 8. A4 表格預覽 */
+
+body.preview-mode {
+    background: #dce3ea;
+}
+
+body.preview-mode #editor {
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 20px auto;
+    padding: 10mm;
+    background: white;
+    color: black;
+    border-radius: 0;
+    box-shadow: 0 4px 20px #0002;
+    font-size: 12px;
+}
+
+body.preview-mode #editor input,
+body.preview-mode #editor textarea,
+body.preview-mode #editor select {
+    display: none !important;
+}
+
+body.preview-mode .print-value {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
+}
+
+body.preview-mode table {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+body.preview-mode th,
+body.preview-mode td {
+    border: 1px solid black;
+    padding: 5px;
+    overflow-wrap: anywhere;
+}
+
+body.preview-mode th,
+body.preview-mode .phase {
+    background: #eeeeee;
+    color: black;
+}
+
+body.preview-mode .filtered {
+    display: table-row !important;
+}
+
+body.preview-mode .photos {
+    grid-template-columns: 1fr;
+}
+
+body.preview-mode .photo img {
+    height: 90mm;
+    object-fit: contain;
+}
+
+body.preview-mode #phases,
+body.preview-mode #uploadArea,
+body.preview-mode .photo button,
+body.preview-mode #saveBtn,
+body.preview-mode #closeBtn,
+body.preview-mode .meter {
+    display: none !important;
+}
+
+/* 9. 手機版 */
+
+@media (max-width: 650px) {
+
+    main {
+        padding: 8px;
+    }
+
+    .buttons,
+    #years {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .fields,
+    .photos {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    body.preview-mode #editor {
+        padding: 10px;
+    }
+}
+
+/* 10. A4 PDF 列印 */
+
+@media print {
+
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    body,
+    body.preview-mode {
+        background: white;
+        color: black;
+        font-size: 10pt;
+    }
+
+    header,
+    #history,
+    .no-print,
+    .meter {
+        display: none !important;
+    }
+
+    main {
+        max-width: none;
+        padding: 0;
+    }
+
+    #editor,
+    body.preview-mode #editor {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        font-size: 10pt;
+    }
+
+    .scroll {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    th, .phase {
+        background: white;
+        color: black;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr, .photo, .stat {
+        break-inside: avoid;
+    }
+
+    #editor input,
+    #editor textarea,
+    #editor select {
+        display: none !important;
+    }
+
+    .print-value {
+        display: block;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .filtered {
+        display: table-row !important;
+    }
+
+    .photos {
+        display: block;
+    }
+
+    .photo img {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: 100%;
+        height: 90mm;
+        object-fit: contain;
+    }
+
+    .fields {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    h2, h3 {
+        margin: 8px 0;
+        break-after: avoid;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>EB06 接地工程施工抽查</h1>
+
+    <nav>
+        <a href="../index.html">首頁</a>
+        <a href="inspection.html">施工抽查</a>
+        <a href="EB06.html">接地工程</a>
+    </nav>
+
+</header>
+
+<main>
+
+<!-- 歷史抽查紀錄 -->
+
+<section id="history">
+
+    <div class="panel">
+
+        <h3>年度快速分類</h3>
+
+        <div class="buttons" id="years"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>月份快速分類</h3>
+
+        <div class="buttons" id="months"></div>
+
+    </div>
+
+    <div class="toolbar">
+
+        <input id="search"
+               placeholder="搜尋日期、編號、位置、接地系統">
+
+        <button class="primary" id="newBtn">
+            ＋ 新增抽查
+        </button>
+
+        <button id="exportBtn">
+            匯出備份
+        </button>
+
+        <button id="importBtn">
+            匯入備份
+        </button>
+
+        <input type="file"
+               id="importFile"
+               accept=".json"
+               hidden>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>歷史抽查紀錄</h3>
+
+        <div id="records"></div>
+
+    </div>
+
+</section>
+
+<!-- 正式抽查表 -->
+
+<section class="panel" id="editor" hidden>
+
+    <h2>台北信友堂新建工程</h2>
+
+    <h3>EB06 接地工程施工抽查紀錄表</h3>
+
+    <div class="fields" id="fields"></div>
+
+    <h3>接地材料及施工資料</h3>
+
+    <div class="fields" id="groundFields"></div>
+
+    <h3>接地電阻量測紀錄</h3>
+
+    <div class="fields" id="testFields"></div>
+
+    <div class="resistance">
+
+        <div>接地電阻數值比對</div>
+
+        <div id="resistanceResult">
+            尚未判定
+        </div>
+
+        <div class="meter">
+            <div id="meterFill"></div>
+        </div>
+
+        <p class="muted">
+            僅比對輸入的電阻上限與實測值，
+            正式合格判定仍須依核定圖說、
+            適用法規及試驗結果辦理。
+        </p>
+
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <p class="muted">
+        ○ 符合　× 不符合　／ 不適用
+    </p>
+
+    <div class="toolbar no-print" id="phases"></div>
+
+    <div class="scroll">
+
+        <table>
+
+            <colgroup>
+                <col style="width:23%">
+                <col style="width:34%">
+                <col style="width:31%">
+                <col style="width:12%">
+            </colgroup>
+
+            <thead>
+
+                <tr>
+                    <th>抽查項目</th>
+                    <th>抽查標準（定量、定性）</th>
+                    <th>實際抽查情形</th>
+                    <th>抽查結果</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="rows"></tbody>
+
+        </table>
+
+    </div>
+
+    <h3>缺失改善及複查紀錄</h3>
+
+    <div class="fields" id="review"></div>
+
+    <h3>施工照片紀錄</h3>
+
+    <div class="no-print" id="uploadArea">
+
+        <input type="file"
+               id="photoInput"
+               accept="image/*"
+               multiple>
+
+        <p class="muted">
+            可上傳接地銅棒、熔接處、
+            接地端子板及電阻量測照片。
+            照片等比例顯示，不裁切。
+        </p>
+
+    </div>
+
+    <div class="photos" id="photos"></div>
+
+    <h3>抽查人員簽認</h3>
+
+    <div class="fields" id="signatures"></div>
+
+    <div class="toolbar no-print">
+
+        <button class="primary" id="saveBtn">
+            儲存紀錄
+        </button>
+
+        <button id="previewBtn">
+            表格預覽
+        </button>
+
+        <button id="printBtn">
+            列印 / PDF
+        </button>
+
+        <button id="closeBtn">
+            返回列表
+        </button>
+
+    </div>
+
+</section>
+
+</main>
+
+<script>
+
+/* 11. 接地工程抽查項目 */
+
+const groups = {
+
+    "施工前": [
+
+        ["材料設備送審",
+         "符合核定材料送審資料"],
+
+        ["接地施工圖",
+         "符合核定機電圖說"],
+
+        ["接地系統分類",
+         "符合設計系統及共同接地要求"],
+
+        ["接地銅棒規格",
+         "材質、直徑及長度符合圖說"],
+
+        ["接地導線規格",
+         "材質及截面積符合圖說"],
+
+        ["接地端子板",
+         "材質、尺寸及端子數量符合圖說"],
+
+        ["放熱熔接材料",
+         "模具及熔接材料符合核定資料"],
+
+        ["施工位置確認",
+         "接地極位置、數量及配置符合圖說"]
+
+    ],
+
+    "施工中": [
+
+        ["接地銅棒埋設",
+         "埋設深度及方式符合圖說"],
+
+        ["接地極間距",
+         "符合設計圖說"],
+
+        ["接地導線敷設",
+         "路徑及埋設深度符合圖說"],
+
+        ["導線彎曲及保護",
+         "無損傷，符合施工規範"],
+
+        ["放熱熔接前檢查",
+         "接合面及模具清潔、乾燥"],
+
+        ["放熱熔接品質",
+         "接合完整，無影響品質的裂縫及孔洞"],
+
+        ["接地導線連接",
+         "接續方式符合核定施工規範"],
+
+        ["結構鋼筋接地連接",
+         "依核定圖說指定位置及方式施作"],
+
+        ["接地端子板安裝",
+         "位置正確、固定牢靠"],
+
+        ["防蝕及機械保護",
+         "依施工環境及核定規範施作"],
+
+        ["隱蔽工程查驗",
+         "混凝土澆置或回填前完成查驗"],
+
+        ["接地導通檢查",
+         "導通性符合設計及試驗要求"]
+
+    ],
+
+    "施工後": [
+
+        ["接地電阻量測",
+         "符合適用規定及設計值"],
+
+        ["量測儀器校驗",
+         "校驗效期及儀器狀態符合要求"],
+
+        ["量測方法確認",
+         "符合核定試驗程序"],
+
+        ["接地端子標示",
+         "系統名稱及用途標示清楚"],
+
+        ["端子鎖固檢查",
+         "連接牢靠，符合設備要求"],
+
+        ["接地檢查箱",
+         "位置、尺寸及維修空間符合圖說"],
+
+        ["等電位連接",
+         "依設計圖說確認連接完整"],
+
+        ["接地試驗報告",
+         "量測數值及試驗資料完整"],
+
+        ["缺失改善複查",
+         "完成改善及複查"],
+
+        ["竣工紀錄",
+         "完成隱蔽照片、竣工圖及相關紀錄"]
+
+    ]
+
+};
+
+
+/* 12. 基本設定 */
+
+const $ = id => document.getElementById(id);
+
+const key = "EB06_records_v1";
+
+let records = [];
+let draft = null;
+let year = "全部";
+let month = "全部";
+let phase = "全部";
+let dirty = false;
+let busy = false;
+
+try {
+
+    records = JSON.parse(
+        localStorage.getItem(key) || "[]"
+    );
+
+    if (!Array.isArray(records)) {
+        throw new Error();
+    }
+
+} catch (error) {
+
+    alert("本機資料讀取失敗，請確認備份。");
+
+    records = [];
+
+}
+
+
+/* 13. 日期轉換 */
+
+function dateString(d) {
+
+    return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+
+}
+
+function today() {
+    return dateString(new Date());
+}
+
+function roc(d) {
+
+    if (!d) return "";
+
+    return (Number(d.slice(0, 4)) - 1911) +
+        "/" + d.slice(5, 7) +
+        "/" + d.slice(8, 10);
+
+}
+
+
+/* 14. 基本資料欄位 */
+
+const fieldDefs = [
+
+    ["number", "抽查編號"],
+
+    ["date", "抽查日期", "date"],
+
+    ["contractor", "承攬廠商"],
+
+    ["subcontractor", "協力廠商"],
+
+    ["location", "抽查位置／樓層"],
+
+    ["axis", "施工區域／軸線"],
+
+    ["drawing", "圖號／版次"],
+
+    ["timing", "抽查時機",
+     ["施工前", "施工中", "施工後", "跨階段"]]
+
+];
+
+
+/* 15. 接地工程專用欄位 */
+
+const groundDefs = [
+
+    ["system", "接地系統種類",
+     ["設備接地", "系統接地",
+      "避雷接地", "共同接地",
+      "弱電接地", "其他"]],
+
+    ["electrodeNumber", "接地極編號"],
+
+    ["rodMaterial", "接地銅棒材質"],
+
+    ["rodDiameter", "接地銅棒直徑（mm）"],
+
+    ["rodLength", "接地銅棒長度（mm）"],
+
+    ["rodCount", "接地銅棒數量（支）"],
+
+    ["rodSpacing", "接地極間距（m）"],
+
+    ["buriedDepth", "埋設深度（m）"],
+
+    ["wireMaterial", "接地導線材質"],
+
+    ["wireSize", "接地導線截面積（mm²）"],
+
+    ["jointMethod", "接地連接方式",
+     ["放熱熔接", "核定接地夾具",
+      "端子鎖固", "其他"]],
+
+    ["terminalSize", "接地端子板規格"],
+
+    ["terminalLocation", "接地端子板位置"],
+
+    ["hiddenDate", "隱蔽工程查驗日期", "date"],
+
+    ["groundNote", "施工補充說明", "textarea"]
+
+];
+
+
+/* 16. 接地電阻試驗欄位 */
+
+const testDefs = [
+
+    ["testDate", "量測日期", "date"],
+
+    ["testLocation", "量測位置／接地極編號"],
+
+    ["standardResistance", "設計電阻上限（Ω）", "number"],
+
+    ["actualResistance", "實測接地電阻（Ω）", "number"],
+
+    ["standardSource", "判定依據／圖號／規範"],
+
+    ["testMethod", "量測方法",
+     ["三極式電位降法", "鉗式量測法",
+      "其他核定方法"]],
+
+    ["instrument", "量測儀器廠牌及型號"],
+
+    ["instrumentNumber", "量測儀器編號"],
+
+    ["calibrationDate", "儀器校驗日期", "date"],
+
+    ["calibrationExpiry", "校驗有效期限", "date"],
+
+    ["weather", "量測時天候"],
+
+    ["soil", "土壤及現場狀況"],
+
+    ["testPerson", "試驗人員"],
+
+    ["reportNumber", "試驗報告編號"],
+
+    ["testNote", "量測條件及補充說明", "textarea"]
+
+];
+
+
+/* 17. 缺失改善及簽認 */
+
+const reviewDefs = [
+
+    ["defect", "缺失事項", "textarea"],
+
+    ["improvement", "改善要求", "textarea"],
+
+    ["deadline", "改善期限", "date"],
+
+    ["reviewDate", "複查日期", "date"],
+
+    ["reviewResult", "複查結果",
+     ["尚未複查", "已完成改善",
+      "未完成改善", "無缺失"]]
+
+];
+
+const signatureDefs = [
+
+    ["sitePerson", "營造廠現場人員"],
+
+    ["inspector", "監造抽查人員"]
+
+];
+
+
+/* 18. 網頁元件 */
+
+function el(tag, text, cls) {
+
+    const n = document.createElement(tag);
+
+    if (text !== undefined) {
+        n.textContent = text;
+    }
+
+    if (cls) {
+        n.className = cls;
+    }
+
+    return n;
+
+}
+
+function button(text, fn, active = false) {
+
+    const b = el(
+        "button",
+        text,
+        active ? "active" : ""
+    );
+
+    b.type = "button";
+    b.onclick = fn;
+
+    return b;
+
+}
+
+
+/* 19. 接地電阻自動比對 */
+
+function resistanceStatus(r) {
+
+    const s = String(r.standardResistance ?? "").trim();
+    const a = String(r.actualResistance ?? "").trim();
+
+    if (!s || !a) {
+
+        return {
+            text: "尚未判定",
+            cls: "",
+            percent: 0
+        };
+
+    }
+
+    const standard = Number(s);
+    const actual = Number(a);
+
+    if (!Number.isFinite(standard) ||
+        !Number.isFinite(actual) ||
+        standard <= 0 ||
+        actual < 0) {
+
+        return {
+            text: "請確認輸入數值",
+            cls: "bad",
+            percent: 0
+        };
+
+    }
+
+    return {
+
+        text: actual <= standard
+            ? "○ 符合設定值"
+            : "× 超過設定值",
+
+        cls: actual <= standard ? "ok" : "bad",
+
+        percent: Math.min(
+            100, actual / standard * 100
+        )
+
+    };
+
+}
+
+function updateResistance() {
+
+    if (!draft) return;
+
+    const result = resistanceStatus(draft);
+
+    $("resistanceResult").textContent = result.text;
+
+    $("resistanceResult").className = result.cls;
+
+    $("meterFill").style.width =
+        result.percent + "%";
+
+    $("meterFill").style.background =
+        result.cls === "bad" ? "#c62828" : "#16803c";
+
+}
+
+
+/* 20. 年度月份快速分類 */
+
+function renderHistory() {
+
+    const current = new Date().getFullYear() - 1911;
+
+    const ys = [...new Set([
+
+        ...Array.from(
+            {length: Math.max(4, current - 115 + 2)},
+            (_, i) => 115 + i
+        ),
+
+        ...records.map(
+            r => Number(r.date.slice(0, 4)) - 1911
+        )
+
+    ])].sort((a, b) => a - b);
+
+    $("years").replaceChildren();
+
+    ["全部", ...ys].forEach(y => {
+
+        const count = records.filter(r =>
+            y === "全部" ||
+            Number(r.date.slice(0, 4)) - 1911 === y
+        ).length;
+
+        $("years").append(
+
+            button(
+
+                `${y === "全部" ? "全部年度" : y + "年"}（${count}筆）`,
+
+                () => {
+
+                    year = y;
+                    month = "全部";
+
+                    renderHistory();
+
+                },
+
+                year === y
+
+            )
+
+        );
+
+    });
+
+    const base = records.filter(r =>
+        year === "全部" ||
+        Number(r.date.slice(0, 4)) - 1911 === year
+    );
+
+    $("months").replaceChildren();
+
+    ["全部",
+     ...Array.from({length: 12}, (_, i) => i + 1)
+    ].forEach(m => {
+
+        const count = base.filter(r =>
+            m === "全部" ||
+            Number(r.date.slice(5, 7)) === m
+        ).length;
+
+        $("months").append(
+
+            button(
+
+                `${m === "全部" ? "全部月份" : m + "月"}（${count}筆）`,
+
+                () => {
+
+                    month = m;
+
+                    renderHistory();
+
+                },
+
+                month === m
+
+            )
+
+        );
+
+    });
+
+    const q = $("search").value.toLowerCase();
+
+    const filtered = base.filter(r =>
+
+        (month === "全部" ||
+         Number(r.date.slice(5, 7)) === month)
+
+        &&
+
+        [r.number, roc(r.date), r.date,
+         r.location, r.system,
+         r.electrodeNumber, r.reportNumber
+        ].join(" ").toLowerCase().includes(q)
+
+    ).sort((a, b) => b.date.localeCompare(a.date));
+
+    $("records").replaceChildren();
+
+    if (!filtered.length) {
+
+        $("records").append(
+            el("p", "目前沒有符合的抽查紀錄", "muted")
+        );
+
+    }
+
+    filtered.forEach(r => {
+
+        const row = el("div", undefined, "record");
+
+        const info = el("div", undefined, "info");
+
+        const result = resistanceStatus(r);
+
+        info.append(
+
+            el("strong",
+                `${roc(r.date)} ｜ ${r.number}`),
+
+            el("div",
+                `${r.location || "未填位置"} ｜ ${r.system || "未設定系統"}`),
+
+            el("div",
+                `接地極：${r.electrodeNumber || "未填"}`),
+
+            el("div",
+                `實測電阻：${r.actualResistance ?? "未填"} Ω`),
+
+            el("div", result.text, result.cls)
+
+        );
+
+        row.append(
+
+            info,
+
+            button("開啟／編輯", () => openEditor(r)),
+
+            button("刪除", () => {
+
+                if (confirm("確定刪除此紀錄？")) {
+
+                    persist(
+                        records.filter(x => x.id !== r.id)
+                    );
+
+                }
+
+            })
+
+        );
+
+        $("records").append(row);
+
+    });
+
+}
+
+
+/* 21. 儲存資料 */
+
+function persist(next) {
+
+    try {
+
+        localStorage.setItem(
+            key,
+            JSON.stringify(next)
+        );
+
+        records = next;
+
+        renderHistory();
+
+        return true;
+
+    } catch (error) {
+
+        alert("儲存失敗，請確認瀏覽器儲存空間或減少照片。");
+
+        return false;
+
+    }
+
+}
+
+
+/* 22. 新增抽查 */
+
+function newRecord() {
+
+    const d = today();
+
+    const prefix =
+        "EB06-" + roc(d).replaceAll("/", "") + "-";
+
+    let i = 1;
+
+    while (records.some(r =>
+        r.number === prefix + String(i).padStart(2, "0")
+    )) {
+        i++;
+    }
+
+    return {
+
+        id: Date.now() + "-" +
+            Math.random().toString(36).slice(2),
+
+        number: prefix + String(i).padStart(2, "0"),
+
+        date: d,
+
+        timing: "施工中",
+
+        system: "",
+
+        jointMethod: "",
+
+        testMethod: "",
+
+        reviewResult: "尚未複查",
+
+        standardResistance: "",
+
+        actualResistance: "",
+
+        items: Object.fromEntries(
+
+            Object.entries(groups).map(
+
+                ([g, items]) => [
+
+                    g,
+
+                    items.map(([name, standard]) => ({
+
+                        name,
+                        standard,
+                        actual: "",
+                        result: ""
+
+                    }))
+
+                ]
+
+            )
+
+        ),
+
+        photos: []
+
+    };
+
+}
+
+function openEditor(r) {
+
+    if (busy) return;
+
+    if (dirty && !confirm("尚未儲存，確定離開？")) {
+        return;
+    }
+
+    draft = JSON.parse(
+        JSON.stringify(r || newRecord())
+    );
+
+    dirty = false;
+    phase = "全部";
+
+    document.body.classList.remove("preview-mode");
+
+    $("previewBtn").textContent = "表格預覽";
+
+    $("history").hidden = true;
+    $("editor").hidden = false;
+
+    renderEditor();
+
+    window.scrollTo(0, 0);
+
+}
+
+
+/* 23. 自動產生填寫欄位 */
+
+function control(parent, type, value, change, options) {
+
+    const n = el(
+
+        type === "textarea" ? "textarea" :
+        type === "select" ? "select" : "input"
+
+    );
+
+    if (type === "select") {
+
+        options.forEach(([v, t]) => {
+
+            const o = el("option", t);
+
+            o.value = v;
+
+            n.append(o);
+
+        });
+
+    } else if (type !== "textarea") {
+
+        n.type = type;
+
+        if (type === "number") {
+
+            n.step = "any";
+            n.min = "0";
+
+        }
+
+    }
+
+    n.value = value ?? "";
+
+    const p = el(
+
+        "span",
+
+        type === "date"
+            ? roc(n.value)
+            : n.value || "未填寫",
+
+        "print-value"
+
+    );
+
+    n.addEventListener("input", () => {
+
+        change(n.value);
+
+        p.textContent =
+            type === "date"
+                ? roc(n.value)
+                : n.value || "未填寫";
+
+        dirty = true;
+
+    });
+
+    parent.append(n, p);
+
+    return n;
+
+}
+
+function fields(id, defs) {
+
+    $(id).replaceChildren();
+
+    defs.forEach(([k, label, t]) => {
+
+        const l = el("label", label);
+
+        const n = control(
+
+            l,
+
+            Array.isArray(t) ? "select" : t || "text",
+
+            draft[k],
+
+            v => {
+
+                draft[k] = v;
+
+                updateResistance();
+
+            },
+
+            Array.isArray(t) ?
+                [["", "請選擇"], ...t.map(x => [x, x])]
+                : undefined
+
+        );
+
+        n.id = "field_" + k;
+
+        $(id).append(l);
+
+    });
+
+}
+
+function renderEditor() {
+
+    fields("fields", fieldDefs);
+
+    fields("groundFields", groundDefs);
+
+    fields("testFields", testDefs);
+
+    fields("review", reviewDefs);
+
+    fields("signatures", signatureDefs);
+
+    renderRows();
+
+    renderPhotos();
+
+    updateResistance();
+
+}
+
+
+/* 24. 施工前、中、後抽查 */
+
+function renderRows() {
+
+    $("phases").replaceChildren();
+
+    ["全部", ...Object.keys(groups)].forEach(g => {
+
+        $("phases").append(
+
+            button(g, () => {
+
+                phase = g;
+
+                renderRows();
+
+            }, phase === g)
+
+        );
+
+    });
+
+    $("rows").replaceChildren();
+
+    Object.entries(draft.items).forEach(([g, items]) => {
+
+        const tr = el("tr");
+
+        const td = el("td", g, "phase");
+
+        td.colSpan = 4;
+
+        tr.append(td);
+
+        if (phase !== "全部" && phase !== g) {
+            tr.classList.add("filtered");
+        }
+
+        $("rows").append(tr);
+
+        items.forEach((item, i) => {
+
+            const row = el("tr");
+
+            if (phase !== "全部" && phase !== g) {
+                row.classList.add("filtered");
+            }
+
+            row.append(
+                el("td", `${i + 1}. ${item.name}`)
+            );
+
+            ["standard", "actual", "result"].forEach(k => {
+
+                const cell = el("td");
+
+                control(
+
+                    cell,
+
+                    k === "result" ? "select" : "textarea",
+
+                    item[k],
+
+                    v => {
+
+                        item[k] = v;
+
+                        summary();
+
+                    },
+
+                    [
+                        ["", "未判定"],
+                        ["○", "○"],
+                        ["×", "×"],
+                        ["／", "／"]
+                    ]
+
+                );
+
+                row.append(cell);
+
+            });
+
+            $("rows").append(row);
+
+        });
+
+    });
+
+    summary();
+
+}
+
+
+/* 25. 抽查結果統計 */
+
+function summary() {
+
+    const a = Object.values(draft.items).flat();
+
+    const n = v => a.filter(
+        x => x.result === v
+    ).length;
+
+    $("stats").replaceChildren();
+
+    [
+
+        ["符合", n("○"), "ok"],
+
+        ["不符合", n("×"), "bad"],
+
+        ["不適用", n("／"), ""],
+
+        ["未判定", n(""), ""]
+
+    ].forEach(([label, count, cls]) => {
+
+        const box = el("div", undefined, "stat");
+
+        box.append(
+
+            el("span", label),
+
+            el("strong", String(count), cls)
+
+        );
+
+        $("stats").append(box);
+
+    });
+
+}
+
+
+/* 26. 施工照片管理 */
+
+function renderPhotos() {
+
+    $("photos").replaceChildren();
+
+    draft.photos.forEach((p, i) => {
+
+        const box = el("div", undefined, "photo");
+
+        const img = el("img");
+
+        img.src = p.src;
+
+        img.alt = "接地施工照片 " + (i + 1);
+
+        box.append(
+
+            el("p", "施工照片 " + (i + 1)),
+
+            img
+
+        );
+
+        const note = control(
+
+            box,
+
+            "text",
+
+            p.note,
+
+            v => p.note = v
+
+        );
+
+        note.placeholder = "輸入照片說明";
+
+        const b = button("移除照片", () => {
+
+            if (busy) return;
+
+            draft.photos.splice(i, 1);
+
+            dirty = true;
+
+            renderPhotos();
+
+        });
+
+        b.className = "no-print danger";
+
+        box.append(b);
+
+        $("photos").append(box);
+
+    });
+
+}
+
+$("photoInput").onchange = async e => {
+
+    if (busy || !draft) return;
+
+    busy = true;
+
+    try {
+
+        for (const f of e.target.files) {
+
+            if (!f.type.startsWith("image/")) continue;
+
+            const url = URL.createObjectURL(f);
+
+            try {
+
+                const img = new Image();
+
+                img.src = url;
+
+                await img.decode();
+
+                const ratio = Math.min(
+
+                    1,
+
+                    1600 / Math.max(img.width, img.height)
+
+                );
+
+                const c = document.createElement("canvas");
+
+                c.width = Math.max(
+                    1, Math.round(img.width * ratio)
+                );
+
+                c.height = Math.max(
+                    1, Math.round(img.height * ratio)
+                );
+
+                const ctx = c.getContext("2d");
+
+                ctx.fillStyle = "white";
+
+                ctx.fillRect(0, 0, c.width, c.height);
+
+                ctx.drawImage(
+                    img, 0, 0, c.width, c.height
+                );
+
+                draft.photos.push({
+
+                    src: c.toDataURL("image/jpeg", .8),
+
+                    note: ""
+
+                });
+
+                dirty = true;
+
+            } catch (error) {
+
+                alert("無法讀取照片：" + f.name);
+
+            } finally {
+
+                URL.revokeObjectURL(url);
+
+            }
+
+        }
+
+        renderPhotos();
+
+    } finally {
+
+        busy = false;
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* 27. 儲存抽查紀錄 */
+
+$("saveBtn").onclick = () => {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    if (!draft.date ||
+        !draft.number.trim() ||
+        !(draft.location || "").trim()) {
+
+        return alert("請填寫日期、編號及抽查位置");
+
+    }
+
+    if (records.some(r =>
+        r.id !== draft.id &&
+        r.number === draft.number
+    )) {
+
+        return alert("抽查編號重複");
+
+    }
+
+    if (resistanceStatus(draft).text === "請確認輸入數值") {
+
+        return alert("請確認接地電阻輸入數值");
+
+    }
+
+    if (persist([
+
+        ...records.filter(r => r.id !== draft.id),
+
+        JSON.parse(JSON.stringify(draft))
+
+    ])) {
+
+        dirty = false;
+
+        alert("已儲存接地工程抽查紀錄");
+
+    }
+
+};
+
+
+/* 28. 表格預覽功能 */
+
+$("previewBtn").onclick = () => {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    const preview = document.body.classList.toggle(
+        "preview-mode"
+    );
+
+    $("previewBtn").textContent = preview
+        ? "返回編輯"
+        : "表格預覽";
+
+    window.scrollTo(0, 0);
+
+};
+
+
+/* 29. PDF 列印功能 */
+
+$("printBtn").onclick = async () => {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    busy = true;
+
+    const old = document.title;
+
+    try {
+
+        const images = [
+            ...$("photos").querySelectorAll("img")
+        ];
+
+        await Promise.all(
+            images.map(i => i.decode())
+        );
+
+        await new Promise(resolve => {
+
+            requestAnimationFrame(() => {
+
+                requestAnimationFrame(resolve);
+
+            });
+
+        });
+
+        document.title = draft.number;
+
+        window.print();
+
+    } catch (error) {
+
+        alert("照片載入失敗，請確認照片");
+
+    } finally {
+
+        document.title = old;
+
+        busy = false;
+
+    }
+
+};
+
+
+/* 30. 返回歷史紀錄 */
+
+$("closeBtn").onclick = () => {
+
+    if (busy) return;
+
+    if (dirty && !confirm("尚未儲存，確定返回？")) {
+
+        return;
+
+    }
+
+    dirty = false;
+
+    document.body.classList.remove("preview-mode");
+
+    $("editor").hidden = true;
+
+    $("history").hidden = false;
+
+    draft = null;
+
+    renderHistory();
+
+};
+
+$("newBtn").onclick = () => openEditor();
+
+$("search").oninput = renderHistory;
+
+
+/* 31. 匯出備份 */
+
+$("exportBtn").onclick = () => {
+
+    const u = URL.createObjectURL(
+
+        new Blob(
+
+            [JSON.stringify(records, null, 2)],
+
+            {type: "application/json"}
+
+        )
+
+    );
+
+    const a = el("a");
+
+    a.href = u;
+
+    a.download = "EB06_backup_" + today() + ".json";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+
+};
+
+
+/* 32. 匯入備份 */
+
+$("importBtn").onclick = () => {
+
+    $("importFile").click();
+
+};
+
+$("importFile").onchange = async e => {
+
+    try {
+
+        const f = e.target.files[0];
+
+        if (!f) return;
+
+        const a = JSON.parse(await f.text());
+
+        const valid =
+
+            Array.isArray(a) &&
+
+            a.every(r =>
+
+                r &&
+
+                typeof r.id === "string" &&
+
+                typeof r.number === "string" &&
+
+                r.number.startsWith("EB06-") &&
+
+                typeof r.date === "string" &&
+
+                /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+
+                r.items &&
+
+                Object.keys(groups).every(g =>
+
+                    Array.isArray(r.items[g]) &&
+
+                    r.items[g].length === groups[g].length &&
+
+                    r.items[g].every(i =>
+
+                        i &&
+
+                        typeof i.name === "string" &&
+
+                        typeof i.standard === "string" &&
+
+                        typeof i.actual === "string" &&
+
+                        ["", "○", "×", "／"].includes(i.result)
+
+                    )
+
+                ) &&
+
+                Array.isArray(r.photos) &&
+
+                r.photos.every(p =>
+
+                    p &&
+
+                    typeof p.src === "string" &&
+
+                    /^data:image\/(jpeg|png|webp);base64,/.test(p.src)
+
+                )
+
+            );
+
+        if (!valid) {
+
+            throw new Error("備份格式錯誤");
+
+        }
+
+        if (confirm("確定匯入？相同紀錄將更新。")) {
+
+            const map = new Map(
+                records.map(r => [r.id, r])
+            );
+
+            a.forEach(r => map.set(r.id, r));
+
+            persist([...map.values()]);
+
+        }
+
+    } catch (error) {
+
+        alert("備份格式錯誤，未匯入");
+
+    } finally {
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* 33. 防止未儲存離開 */
+
+window.addEventListener("beforeunload", e => {
+
+    if (dirty || busy) {
+
+        e.preventDefault();
+
+        e.returnValue = "";
+
+    }
+
+});
+
+
+/* 啟動網頁 */
+
+renderHistory();
+
+</script>
+
+</body>
+</html>

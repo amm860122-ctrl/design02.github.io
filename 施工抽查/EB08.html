@@ -1,0 +1,3228 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EB08 基礎版工程抽查</title>
+
+<style>
+
+/* ==================================
+   1. 基本版面
+================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf1f6;
+    color: #23384c;
+    font-family: "Microsoft JhengHei", sans-serif;
+}
+
+header {
+    background: #15314f;
+    color: white;
+    padding: 24px 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 12px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 16px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #cbd8e5;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+h2, h3 {
+    text-align: center;
+}
+
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #bccddd;
+    border-radius: 6px;
+    padding: 10px;
+    background: white;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(.95);
+}
+
+button.active,
+button.primary {
+    background: #15314f;
+    color: white;
+}
+
+input, select, textarea {
+    width: 100%;
+}
+
+textarea {
+    min-height: 65px;
+    resize: vertical;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+#years {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.buttons button:first-child {
+    grid-column: 1 / -1;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 160px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.fields label {
+    display: block;
+}
+
+.fields input,
+.fields select,
+.fields textarea {
+    margin-top: 6px;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.ok {
+    color: #16803c;
+}
+
+.bad {
+    color: #b91c1c;
+}
+
+.warning {
+    color: #b7791f;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ==================================
+   2. 歷史紀錄
+================================== */
+
+.record {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 0;
+    border-bottom: 1px solid #d5dfea;
+}
+
+.record-info {
+    flex: 1;
+    min-width: 180px;
+}
+
+
+/* ==================================
+   3. 基礎版尺寸比對
+================================== */
+
+.measure-panel {
+    background: #f7f9fc;
+    border: 1px solid #cbd8e5;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+}
+
+.measure-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.measure-card {
+    background: white;
+    border: 1px solid #cbd8e5;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+
+.measure-card strong {
+    display: block;
+    font-size: 22px;
+    margin: 10px 0;
+}
+
+
+/* ==================================
+   4. 抽查統計
+================================== */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.stat {
+    border: 1px solid #cbd8e5;
+    border-radius: 8px;
+    text-align: center;
+    padding: 12px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 6px;
+}
+
+
+/* ==================================
+   5. 抽查表格
+================================== */
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #aebdcc;
+    padding: 8px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #e8eff6;
+}
+
+.phase {
+    background: #15314f;
+    color: white;
+    font-weight: bold;
+}
+
+.failed td {
+    background: #fff1f2;
+}
+
+.filtered,
+.print-value {
+    display: none !important;
+}
+
+
+/* ==================================
+   6. 缺失改善
+================================== */
+
+.defect-panel {
+    background: #f8fafc;
+    border: 1px solid #cbd8e5;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+}
+
+.defect-card {
+    background: white;
+    border: 1px solid #cbd8e5;
+    border-left: 4px solid #b91c1c;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+
+/* ==================================
+   7. 施工照片
+================================== */
+
+.photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.photo {
+    border: 1px solid #aebdcc;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: contain;
+    background: #f4f6f8;
+}
+
+.photo input,
+.photo select,
+.photo textarea {
+    margin: 8px 0;
+}
+
+
+/* ==================================
+   8. A4表格預覽
+================================== */
+
+body.preview-mode {
+    background: #dce3ea;
+}
+
+body.preview-mode #editor {
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 20px auto;
+    padding: 10mm;
+    color: black;
+    border-radius: 0;
+    box-shadow: 0 4px 20px #0002;
+    font-size: 12px;
+}
+
+body.preview-mode #editor input,
+body.preview-mode #editor textarea,
+body.preview-mode #editor select,
+body.preview-mode .edit-only {
+    display: none !important;
+}
+
+body.preview-mode .print-value {
+    display: block !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+body.preview-mode .filtered {
+    display: table-row !important;
+}
+
+body.preview-mode table {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+body.preview-mode th,
+body.preview-mode td {
+    border: 1px solid black;
+    padding: 5px;
+}
+
+body.preview-mode th,
+body.preview-mode .phase {
+    background: #eee;
+    color: black;
+}
+
+body.preview-mode .photos {
+    grid-template-columns: 1fr;
+}
+
+body.preview-mode .photo img {
+    height: 85mm;
+}
+
+body.preview-mode .scroll {
+    overflow: visible;
+}
+
+
+/* ==================================
+   9. 手機版
+================================== */
+
+@media (max-width: 650px) {
+
+    main {
+        padding: 8px;
+    }
+
+    .buttons,
+    #years {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .fields,
+    .photos,
+    .measure-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    body.preview-mode #editor {
+        padding: 8px;
+    }
+
+}
+
+
+/* ==================================
+   10. PDF列印
+================================== */
+
+@media print {
+
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    body,
+    body.preview-mode {
+        background: white;
+        color: black;
+        font-size: 10pt;
+    }
+
+    header,
+    #history,
+    .no-print {
+        display: none !important;
+    }
+
+    main,
+    #editor,
+    body.preview-mode #editor {
+        width: auto;
+        max-width: none;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        font-size: 10pt;
+    }
+
+    #editor input,
+    #editor select,
+    #editor textarea {
+        display: none !important;
+    }
+
+    .print-value {
+        display: block !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .filtered {
+        display: table-row !important;
+    }
+
+    .scroll {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 4px;
+        font-size: 9pt;
+    }
+
+    th,
+    .phase {
+        background: white !important;
+        color: black !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr,
+    .photo,
+    .stat,
+    .measure-card,
+    .defect-card {
+        break-inside: avoid;
+    }
+
+    h2, h3, h4 {
+        break-after: avoid;
+    }
+
+    .photos {
+        display: block;
+    }
+
+    .photo {
+        margin-bottom: 10px;
+    }
+
+    .photo img {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: 100%;
+        height: 85mm;
+        object-fit: contain;
+    }
+
+    .measure-panel,
+    .defect-panel,
+    .defect-card {
+        background: white;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>EB08 基礎版工程抽查</h1>
+
+    <nav>
+        <a href="../index.html">首頁</a>
+        <a href="inspection.html">施工抽查</a>
+        <a href="EB08.html">基礎版工程</a>
+    </nav>
+
+</header>
+
+<main>
+
+<!-- ==================================
+     歷史紀錄首頁
+================================== -->
+
+<section id="history">
+
+    <div class="panel">
+
+        <h3>年度快速分類</h3>
+
+        <div id="years" class="buttons"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>月份快速分類</h3>
+
+        <div id="months" class="buttons"></div>
+
+    </div>
+
+    <div class="toolbar">
+
+        <input id="search"
+               placeholder="搜尋日期、位置、基礎版編號">
+
+        <button id="newBtn" class="primary">
+            ＋ 新增抽查
+        </button>
+
+        <button id="exportBtn">
+            匯出備份
+        </button>
+
+        <button id="importBtn">
+            匯入備份
+        </button>
+
+        <input id="importFile"
+               type="file"
+               accept=".json"
+               hidden>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>歷史基礎版工程抽查紀錄</h3>
+
+        <div id="records"></div>
+
+    </div>
+
+</section>
+
+
+<!-- ==================================
+     正式抽查表
+================================== -->
+
+<section id="editor" class="panel" hidden>
+
+    <div class="toolbar no-print">
+
+        <button id="topPreviewBtn">
+            表格預覽
+        </button>
+
+        <button id="topCloseBtn" class="edit-only">
+            返回列表
+        </button>
+
+    </div>
+
+    <h2>基礎版工程抽查紀錄表</h2>
+
+    <h3>台北信友堂新建工程</h3>
+
+    <div id="fields" class="fields"></div>
+
+
+    <!-- 基礎版專屬資料 -->
+
+    <h3>基礎版施工基本資料</h3>
+
+    <div id="foundationFields" class="fields"></div>
+
+
+    <!-- 基礎版尺寸 -->
+
+    <div class="measure-panel">
+
+        <h3>基礎版尺寸及高程查驗</h3>
+
+        <div id="measureFields" class="fields"></div>
+
+        <div class="measure-grid">
+
+            <div class="measure-card">
+
+                基礎版厚度差
+
+                <strong id="thicknessResult">
+                    尚未輸入
+                </strong>
+
+            </div>
+
+            <div class="measure-card">
+
+                基礎版頂面高程差
+
+                <strong id="levelResult">
+                    尚未輸入
+                </strong>
+
+            </div>
+
+            <div class="measure-card">
+
+                下層鋼筋保護層差
+
+                <strong id="bottomCoverResult">
+                    尚未輸入
+                </strong>
+
+            </div>
+
+            <div class="measure-card">
+
+                上層鋼筋保護層差
+
+                <strong id="topCoverResult">
+                    尚未輸入
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="muted">
+            差值＝實測值－設計值。
+            數值比對僅供查驗參考，
+            正式判定依核定圖說、施工規範及容許誤差。
+        </p>
+
+    </div>
+
+
+    <!-- 鋼筋資料 -->
+
+    <h3>基礎版鋼筋查驗資料</h3>
+
+    <div id="steelFields" class="fields"></div>
+
+
+    <!-- 混凝土資料 -->
+
+    <h3>混凝土澆置資料</h3>
+
+    <div id="concreteFields" class="fields"></div>
+
+
+    <!-- 抽查統計 -->
+
+    <h3>抽查結果統計</h3>
+
+    <div id="stats" class="stats"></div>
+
+    <p class="muted">
+        ○ 檢查合格　
+        × 有缺失需改正　
+        ／ 無此檢查項目
+    </p>
+
+    <div id="phases"
+         class="toolbar no-print edit-only">
+    </div>
+
+    <div class="scroll">
+
+        <table>
+
+            <colgroup>
+                <col style="width:25%">
+                <col style="width:34%">
+                <col style="width:29%">
+                <col style="width:12%">
+            </colgroup>
+
+            <thead>
+
+                <tr>
+                    <th>抽查項目</th>
+                    <th>抽查標準（定量定性）</th>
+                    <th>實際抽查情形</th>
+                    <th>抽查結果</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="rows"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- 缺失改善 -->
+
+    <div class="defect-panel">
+
+        <h3>缺失改善及複查紀錄</h3>
+
+        <div id="defectList"></div>
+
+        <div id="review" class="fields"></div>
+
+    </div>
+
+
+    <!-- 照片 -->
+
+    <h3>基礎版施工照片</h3>
+
+    <div class="no-print edit-only">
+
+        <label>照片分類</label>
+
+        <select id="photoType">
+
+            <option>基底及PC施工</option>
+            <option>基礎版下層鋼筋</option>
+            <option>基礎版上層鋼筋</option>
+            <option>鋼筋保護層</option>
+            <option>鋼筋搭接及續接器</option>
+            <option>柱牆預留筋</option>
+            <option>機電預埋及接地</option>
+            <option>防水及止水設施</option>
+            <option>模板及施工縫</option>
+            <option>混凝土澆置</option>
+            <option>混凝土養生</option>
+            <option>改善前</option>
+            <option>改善後</option>
+            <option>其他</option>
+
+        </select>
+
+        <p>
+
+            <input id="photoInput"
+                   type="file"
+                   accept="image/*"
+                   multiple>
+
+        </p>
+
+        <p class="muted">
+            照片自動壓縮並維持等比例顯示，不裁切。
+        </p>
+
+    </div>
+
+    <div id="photos" class="photos"></div>
+
+
+    <!-- 簽認 -->
+
+    <h3>抽查人員簽認</h3>
+
+    <div id="signatures" class="fields"></div>
+
+    <div class="toolbar no-print">
+
+        <button id="saveBtn"
+                class="primary edit-only">
+            儲存紀錄
+        </button>
+
+        <button id="previewBtn">
+            表格預覽
+        </button>
+
+        <button id="printBtn">
+            列印 / PDF
+        </button>
+
+        <button id="closeBtn"
+                class="edit-only">
+            返回列表
+        </button>
+
+    </div>
+
+</section>
+
+</main>
+
+<script>
+
+/* ==================================
+   11. 基礎版工程抽查項目
+================================== */
+
+const groups = {
+
+    "施工前": [
+
+        [
+            "核定施工圖說及施工計畫",
+            "確認最新核定結構圖、施工圖及施工計畫"
+        ],
+
+        [
+            "基底土層確認",
+            "確認基底土層符合設計條件，異常應提報研判"
+        ],
+
+        [
+            "基底開挖高程",
+            "依核定設計高程及容許誤差查驗"
+        ],
+
+        [
+            "基底清理及排水",
+            "清除鬆動土壤、雜物及積水，依施工計畫處理"
+        ],
+
+        [
+            "PC混凝土施工",
+            "厚度、強度及完成面依核定圖說與施工規範"
+        ],
+
+        [
+            "基礎版放樣",
+            "確認軸線、中心線、邊界及相關構件位置"
+        ],
+
+        [
+            "鋼筋材料送審",
+            "鋼筋規格、材質及試驗文件符合核定資料"
+        ],
+
+        [
+            "混凝土材料送審",
+            "混凝土強度、配比及材料符合核定資料"
+        ],
+
+        [
+            "基礎防水施工準備",
+            "依設計確認基面、防水材料及施工條件"
+        ],
+
+        [
+            "機電及結構圖說整合",
+            "確認集水坑、預埋管線、接地及結構界面"
+        ]
+
+    ],
+
+    "施工中": [
+
+        [
+            "基礎版下層X向鋼筋",
+            "鋼筋號數、數量及間距符合核定結構圖"
+        ],
+
+        [
+            "基礎版下層Y向鋼筋",
+            "鋼筋號數、數量及間距符合核定結構圖"
+        ],
+
+        [
+            "基礎版上層X向鋼筋",
+            "鋼筋號數、數量及間距符合核定結構圖"
+        ],
+
+        [
+            "基礎版上層Y向鋼筋",
+            "鋼筋號數、數量及間距符合核定結構圖"
+        ],
+
+        [
+            "鋼筋搭接長度及位置",
+            "依鋼筋號數、受力條件及核定搭接規定查驗"
+        ],
+
+        [
+            "鋼筋續接器",
+            "規格、位置、施工品質及檢驗符合核定資料"
+        ],
+
+        [
+            "鋼筋錨定及彎鉤",
+            "錨定長度、彎鉤及構造細節符合核定圖說"
+        ],
+
+        [
+            "下層鋼筋保護層",
+            "保護層厚度及墊塊配置符合核定圖說"
+        ],
+
+        [
+            "上層及側面鋼筋保護層",
+            "依核定圖說確認保護層及定位措施"
+        ],
+
+        [
+            "鋼筋馬椅及支撐",
+            "依核定施工方式設置，維持鋼筋位置及穩定"
+        ],
+
+        [
+            "柱牆預留筋",
+            "位置、號數、數量、錨定及固定符合核定圖說"
+        ],
+
+        [
+            "集水坑及局部補強筋",
+            "確認坑體尺寸、深度及補強鋼筋配置"
+        ],
+
+        [
+            "機電管線及接地預埋",
+            "位置及固定符合核定圖說，不得任意切斷主筋"
+        ],
+
+        [
+            "防水及止水設施",
+            "防水層、止水帶及施工縫細部符合核定圖說"
+        ],
+
+        [
+            "基礎版模板及厚度控制",
+            "模板尺寸、固定及厚度控制符合核定圖說"
+        ],
+
+        [
+            "混凝土澆置前整體查驗",
+            "確認鋼筋、模板、預埋物、清潔及相關查驗完成"
+        ]
+
+    ],
+
+    "施工完": [
+
+        [
+            "混凝土澆置紀錄",
+            "確認澆置日期、區域、強度及施工紀錄"
+        ],
+
+        [
+            "基礎版完成面高程",
+            "依核定設計高程及容許誤差查驗"
+        ],
+
+        [
+            "基礎版厚度確認",
+            "依核定尺寸及適當查驗紀錄確認"
+        ],
+
+        [
+            "混凝土表面品質",
+            "確認蜂窩、裂縫、孔洞及其他異常情形"
+        ],
+
+        [
+            "混凝土養生",
+            "養生方式及期間符合核定施工規範"
+        ],
+
+        [
+            "混凝土試體及試驗報告",
+            "確認取樣、試驗及強度結果符合驗收規定"
+        ],
+
+        [
+            "預留筋及預埋物保護",
+            "確認位置、完整性及後續施工保護措施"
+        ],
+
+        [
+            "缺失改善及後續施工條件",
+            "確認缺失改善、複查及相關施工查驗條件"
+        ]
+
+    ]
+
+};
+
+
+/* ==================================
+   12. 基本設定
+================================== */
+
+const $ = id => document.getElementById(id);
+
+const storageKey = "EB08_records_v1";
+
+const clone = data =>
+    JSON.parse(JSON.stringify(data));
+
+let records = [];
+
+let draft = null;
+
+let selectedYear = "全部";
+
+let selectedMonth = "全部";
+
+let selectedPhase = "全部";
+
+let dirty = false;
+
+let busy = false;
+
+let storageError = false;
+
+
+/* ==================================
+   13. 日期轉換
+================================== */
+
+function today() {
+
+    const d = new Date();
+
+    return d.getFullYear() + "-" +
+
+        String(d.getMonth() + 1).padStart(2, "0") +
+
+        "-" +
+
+        String(d.getDate()).padStart(2, "0");
+
+}
+
+function roc(date) {
+
+    if (!date) return "";
+
+    return (Number(date.slice(0, 4)) - 1911) +
+
+        "/" + date.slice(5, 7) +
+
+        "/" + date.slice(8, 10);
+
+}
+
+
+/* ==================================
+   14. 資料格式檢查
+================================== */
+
+function validRecord(r) {
+
+    return r &&
+
+        typeof r.id === "string" &&
+
+        typeof r.number === "string" &&
+
+        r.number.startsWith("EB08-") &&
+
+        typeof r.date === "string" &&
+
+        /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+
+        r.items &&
+
+        Object.keys(groups).every(g =>
+
+            Array.isArray(r.items[g]) &&
+
+            r.items[g].length === groups[g].length &&
+
+            r.items[g].every(i =>
+
+                i &&
+
+                typeof i.name === "string" &&
+
+                typeof i.standard === "string" &&
+
+                typeof i.actual === "string" &&
+
+                ["", "○", "×", "／"].includes(i.result)
+
+            )
+
+        ) &&
+
+        Array.isArray(r.photos) &&
+
+        r.photos.every(p =>
+
+            p &&
+
+            typeof p.src === "string" &&
+
+            /^data:image\/(jpeg|png|webp);base64,/.test(p.src)
+
+        );
+
+}
+
+try {
+
+    const data = JSON.parse(
+
+        localStorage.getItem(storageKey) || "[]"
+
+    );
+
+    if (!Array.isArray(data) ||
+
+        !data.every(validRecord)) {
+
+        throw new Error("資料格式錯誤");
+
+    }
+
+    records = data;
+
+} catch (error) {
+
+    storageError = true;
+
+    alert("本機資料讀取失敗，請先確認或匯入有效備份。");
+
+}
+
+
+/* ==================================
+   15. 網頁元件
+================================== */
+
+function el(tag, text, cls) {
+
+    const node = document.createElement(tag);
+
+    if (text !== undefined) {
+
+        node.textContent = text;
+
+    }
+
+    if (cls) {
+
+        node.className = cls;
+
+    }
+
+    return node;
+
+}
+
+function btn(text, action, active = false) {
+
+    const b = el(
+
+        "button",
+
+        text,
+
+        active ? "active" : ""
+
+    );
+
+    b.type = "button";
+
+    b.onclick = action;
+
+    return b;
+
+}
+
+
+/* ==================================
+   16. 基本資料欄位
+================================== */
+
+const fieldDefs = [
+
+    ["number", "抽查編號"],
+
+    ["date", "檢查日期", "date"],
+
+    ["location", "檢查位置"],
+
+    ["timing", "檢查時機",
+
+        ["施工前", "施工中", "施工完", "跨階段"]],
+
+    ["contractor", "承攬廠商"],
+
+    ["subcontractor", "施工廠商"],
+
+    ["drawing", "核定結構圖號及版次"],
+
+    ["weather", "天候"]
+
+];
+
+
+/* ==================================
+   17. 基礎版專用欄位
+================================== */
+
+const foundationDefs = [
+
+    ["foundationType", "基礎形式",
+
+        ["筏式基礎", "獨立基腳", "聯合基腳",
+
+         "條形基礎", "其他"]],
+
+    ["foundationNumber", "基礎版編號"],
+
+    ["floor", "施工樓層"],
+
+    ["axis", "施工軸線／區域"],
+
+    ["pourZone", "澆置分區"],
+
+    ["area", "基礎版施工面積（m²）", "number"],
+
+    ["baseGL", "基底高程 GL（m）", "signed"],
+
+    ["pcThickness", "PC實測厚度（cm）", "number"],
+
+    ["pcStrength", "PC設計強度及單位"],
+
+    ["waterproof", "防水及止水施工情形", "textarea"],
+
+    ["pit", "集水坑及局部降版情形", "textarea"],
+
+    ["embedded", "機電預埋及接地情形", "textarea"]
+
+];
+
+
+/* ==================================
+   18. 尺寸及高程欄位
+================================== */
+
+const measureDefs = [
+
+    ["designThickness", "設計基礎版厚度（cm）", "number"],
+
+    ["actualThickness", "實測基礎版厚度（cm）", "number"],
+
+    ["designGL", "設計頂面高程 GL（m）", "signed"],
+
+    ["actualGL", "實測頂面高程 GL（m）", "signed"],
+
+    ["designBottomCover", "設計下層保護層（cm）", "number"],
+
+    ["actualBottomCover", "實測下層保護層（cm）", "number"],
+
+    ["designTopCover", "設計上層保護層（cm）", "number"],
+
+    ["actualTopCover", "實測上層保護層（cm）", "number"],
+
+    ["sideCover", "實測側面保護層（cm）", "number"],
+
+    ["measurePoint", "量測位置及高程基準"],
+
+    ["tolerance", "核定容許誤差及依據", "textarea"],
+
+    ["measureNote", "量測方法及補充說明", "textarea"]
+
+];
+
+
+/* ==================================
+   19. 鋼筋專屬欄位
+================================== */
+
+const steelDefs = [
+
+    ["bottomX", "下層X向鋼筋規格"],
+
+    ["bottomXSpacing", "下層X向實測間距（cm）", "number"],
+
+    ["bottomY", "下層Y向鋼筋規格"],
+
+    ["bottomYSpacing", "下層Y向實測間距（cm）", "number"],
+
+    ["topX", "上層X向鋼筋規格"],
+
+    ["topXSpacing", "上層X向實測間距（cm）", "number"],
+
+    ["topY", "上層Y向鋼筋規格"],
+
+    ["topYSpacing", "上層Y向實測間距（cm）", "number"],
+
+    ["steelGrade", "鋼筋材質等級"],
+
+    ["lapDesign", "設計搭接長度及適用鋼筋"],
+
+    ["lapActual", "實測搭接長度及位置"],
+
+    ["coupler", "續接器規格及查驗情形"],
+
+    ["chair", "馬椅規格、間距及配置"],
+
+    ["starter", "柱牆預留筋規格及數量"],
+
+    ["reinforcement", "局部補強筋及其他說明", "textarea"]
+
+];
+
+
+/* ==================================
+   20. 混凝土專屬欄位
+================================== */
+
+const concreteDefs = [
+
+    ["pourDate", "混凝土澆置日期", "date"],
+
+    ["strength", "設計混凝土強度及單位"],
+
+    ["mixNumber", "核定配比編號"],
+
+    ["supplier", "預拌混凝土廠"],
+
+    ["designVolume", "預計澆置數量（m³）", "number"],
+
+    ["actualVolume", "實際澆置數量（m³）", "number"],
+
+    ["truckCount", "混凝土車次", "integer"],
+
+    ["slumpStandard", "核定坍度標準（cm）"],
+
+    ["slumpActual", "實測坍度（cm）", "number"],
+
+    ["temperature", "混凝土溫度（°C）", "signed"],
+
+    ["sampleNumber", "試體編號"],
+
+    ["sampleDate", "試體取樣日期", "date"],
+
+    ["test7Date", "7天預定試驗日期", "date"],
+
+    ["test28Date", "28天預定試驗日期", "date"],
+
+    ["test7", "7天強度試驗結果及單位"],
+
+    ["test28", "28天強度試驗結果及單位"],
+
+    ["testReport", "試驗報告編號"],
+
+    ["curing", "養生方式及施工紀錄", "textarea"]
+
+];
+
+
+/* ==================================
+   21. 缺失改善及簽認
+================================== */
+
+const reviewDefs = [
+
+    ["defectNumber", "缺失改善追蹤編號"],
+
+    ["defect", "缺失補充說明", "textarea"],
+
+    ["action", "要求改善措施", "textarea"],
+
+    ["deadline", "改善期限", "date"],
+
+    ["improvement", "實際改善情形", "textarea"],
+
+    ["reviewDate", "複查日期", "date"],
+
+    ["reviewPerson", "複查人員"],
+
+    ["reviewResult", "缺失複查結果",
+
+        ["無缺失", "尚未複查",
+
+         "已改善完成", "未改善完成"]],
+
+    ["remarks", "備註", "textarea"]
+
+];
+
+const signatureDefs = [
+
+    ["sitePerson", "工地現場人員"],
+
+    ["contractorPerson", "承攬廠商人員"],
+
+    ["inspector", "監造人員"]
+
+];
+
+
+/* ==================================
+   22. 尺寸自動比對
+================================== */
+
+function compareValue(design, actual, factor = 1) {
+
+    const a = String(design ?? "").trim();
+
+    const b = String(actual ?? "").trim();
+
+    if (!a || !b ||
+
+        !Number.isFinite(Number(a)) ||
+
+        !Number.isFinite(Number(b))) {
+
+        return {
+
+            text: "尚未輸入完整數值",
+
+            cls: ""
+
+        };
+
+    }
+
+    const diff = Number(
+
+        ((Number(b) - Number(a)) * factor).toFixed(6)
+
+    );
+
+    if (diff === 0) {
+
+        return {
+
+            text: "與設計值一致",
+
+            cls: "ok"
+
+        };
+
+    }
+
+    return {
+
+        text:
+
+            (diff < 0 ? "低於" : "高於") +
+
+            "設計值 " +
+
+            Math.abs(diff) +
+
+            " cm",
+
+        cls: "warning"
+
+    };
+
+}
+
+function updateMeasurements() {
+
+    if (!draft) return;
+
+    const checks = [
+
+        [
+
+            "thicknessResult",
+
+            draft.designThickness,
+
+            draft.actualThickness,
+
+            1
+
+        ],
+
+        [
+
+            "levelResult",
+
+            draft.designGL,
+
+            draft.actualGL,
+
+            100
+
+        ],
+
+        [
+
+            "bottomCoverResult",
+
+            draft.designBottomCover,
+
+            draft.actualBottomCover,
+
+            1
+
+        ],
+
+        [
+
+            "topCoverResult",
+
+            draft.designTopCover,
+
+            draft.actualTopCover,
+
+            1
+
+        ]
+
+    ];
+
+    checks.forEach(([id, design, actual, factor]) => {
+
+        const result = compareValue(
+
+            design,
+
+            actual,
+
+            factor
+
+        );
+
+        $(id).textContent = result.text;
+
+        $(id).className = result.cls;
+
+    });
+
+}
+
+
+/* ==================================
+   23. 混凝土試驗日期計算
+================================== */
+
+function addDays(date, days) {
+
+    if (!date) return "";
+
+    const d = new Date(date + "T00:00:00Z");
+
+    if (!Number.isFinite(d.getTime())) {
+
+        return "";
+
+    }
+
+    d.setUTCDate(d.getUTCDate() + days);
+
+    return d.toISOString().slice(0, 10);
+
+}
+
+function updateTestDates() {
+
+    if (!draft) return;
+
+    draft.test7Date = addDays(
+
+        draft.sampleDate,
+
+        7
+
+    );
+
+    draft.test28Date = addDays(
+
+        draft.sampleDate,
+
+        28
+
+    );
+
+    renderFields("concreteFields", concreteDefs);
+
+}
+
+
+/* ==================================
+   24. 年度月份快速分類
+================================== */
+
+function renderHistory() {
+
+    const current =
+
+        new Date().getFullYear() - 1911;
+
+    const years = [...new Set([
+
+        ...Array.from(
+
+            {
+
+                length: Math.max(
+
+                    4,
+
+                    current - 115 + 2
+
+                )
+
+            },
+
+            (_, i) => 115 + i
+
+        ),
+
+        ...records.map(r =>
+
+            Number(r.date.slice(0, 4)) - 1911
+
+        )
+
+    ])].sort((a, b) => a - b);
+
+    $("years").replaceChildren();
+
+    ["全部", ...years].forEach(y => {
+
+        const count = records.filter(r =>
+
+            y === "全部" ||
+
+            Number(r.date.slice(0, 4)) - 1911 === y
+
+        ).length;
+
+        $("years").append(
+
+            btn(
+
+                `${y === "全部"
+
+                    ? "全部年度"
+
+                    : y + "年"}（${count}筆）`,
+
+                () => {
+
+                    selectedYear = y;
+
+                    selectedMonth = "全部";
+
+                    renderHistory();
+
+                },
+
+                selectedYear === y
+
+            )
+
+        );
+
+    });
+
+    const base = records.filter(r =>
+
+        selectedYear === "全部" ||
+
+        Number(r.date.slice(0, 4)) - 1911
+
+            === selectedYear
+
+    );
+
+    $("months").replaceChildren();
+
+    [
+
+        "全部",
+
+        ...Array.from({length: 12}, (_, i) => i + 1)
+
+    ].forEach(m => {
+
+        const count = base.filter(r =>
+
+            m === "全部" ||
+
+            Number(r.date.slice(5, 7)) === m
+
+        ).length;
+
+        $("months").append(
+
+            btn(
+
+                `${m === "全部"
+
+                    ? "全部月份"
+
+                    : m + "月"}（${count}筆）`,
+
+                () => {
+
+                    selectedMonth = m;
+
+                    renderHistory();
+
+                },
+
+                selectedMonth === m
+
+            )
+
+        );
+
+    });
+
+    const q = $("search").value.toLowerCase();
+
+    const list = base.filter(r =>
+
+        (
+
+            selectedMonth === "全部" ||
+
+            Number(r.date.slice(5, 7)) === selectedMonth
+
+        ) &&
+
+        [
+
+            r.number,
+
+            r.date,
+
+            roc(r.date),
+
+            r.location,
+
+            r.foundationNumber,
+
+            r.axis,
+
+            r.pourZone,
+
+            r.floor
+
+        ].join(" ").toLowerCase().includes(q)
+
+    ).sort((a, b) =>
+
+        b.date.localeCompare(a.date)
+
+    );
+
+    $("records").replaceChildren();
+
+    if (!list.length) {
+
+        $("records").append(
+
+            el("p", "目前沒有抽查紀錄", "muted")
+
+        );
+
+    }
+
+    list.forEach(r => {
+
+        const row = el(
+
+            "div", undefined, "record"
+
+        );
+
+        const info = el(
+
+            "div", undefined, "record-info"
+
+        );
+
+        const defects = getDefects(r).length;
+
+        info.append(
+
+            el("strong",
+
+                `${roc(r.date)} ｜ ${r.number}`),
+
+            el("p",
+
+                `${r.location || "未填位置"} ｜ ${r.timing || "未填階段"}`),
+
+            el("div",
+
+                `基礎版編號：${r.foundationNumber || "未填寫"}`),
+
+            el("div",
+
+                `設計厚度：${r.designThickness || "未填"} cm`),
+
+            el("div",
+
+                `實測厚度：${r.actualThickness || "未填"} cm`),
+
+            el("div",
+
+                `混凝土強度：${r.strength || "未填寫"}`),
+
+            el("div",
+
+                `缺失：${defects}項`,
+
+                defects ? "bad" : "muted"),
+
+            el("div",
+
+                `複查結果：${r.reviewResult || "尚未填寫"}`),
+
+            el("div",
+
+                `施工照片：${r.photos.length}張`,
+
+                "muted")
+
+        );
+
+        row.append(
+
+            info,
+
+            btn("開啟／編輯", () => openEditor(r)),
+
+            btn("刪除", () => {
+
+                if (confirm("確定刪除此筆紀錄？")) {
+
+                    persist(
+
+                        records.filter(x => x.id !== r.id)
+
+                    );
+
+                }
+
+            })
+
+        );
+
+        $("records").append(row);
+
+    });
+
+}
+
+
+/* ==================================
+   25. 儲存資料
+================================== */
+
+function persist(next, recovery = false) {
+
+    if (storageError && !recovery) {
+
+        alert("原始資料讀取異常，請先匯入有效備份。");
+
+        return false;
+
+    }
+
+    try {
+
+        localStorage.setItem(
+
+            storageKey,
+
+            JSON.stringify(next)
+
+        );
+
+        records = next;
+
+        storageError = false;
+
+        renderHistory();
+
+        return true;
+
+    } catch (error) {
+
+        alert(
+
+            "儲存失敗，請確認瀏覽器空間或減少照片。"
+
+        );
+
+        return false;
+
+    }
+
+}
+
+
+/* ==================================
+   26. 新增抽查紀錄
+================================== */
+
+function newRecord() {
+
+    const date = today();
+
+    const prefix =
+
+        "EB08-" +
+
+        roc(date).replaceAll("/", "") +
+
+        "-";
+
+    let serial = 1;
+
+    while (records.some(r =>
+
+        r.number === prefix +
+
+        String(serial).padStart(2, "0")
+
+    )) {
+
+        serial++;
+
+    }
+
+    return {
+
+        id: Date.now() + "-" +
+
+            Math.random().toString(36).slice(2),
+
+        number: prefix +
+
+            String(serial).padStart(2, "0"),
+
+        date,
+
+        timing: "施工中",
+
+        foundationType: "筏式基礎",
+
+        reviewResult: "",
+
+        items: Object.fromEntries(
+
+            Object.entries(groups).map(
+
+                ([g, items]) => [
+
+                    g,
+
+                    items.map(([name, standard]) => ({
+
+                        name,
+
+                        standard,
+
+                        actual: "",
+
+                        result: ""
+
+                    }))
+
+                ]
+
+            )
+
+        ),
+
+        photos: []
+
+    };
+
+}
+
+function openEditor(record) {
+
+    if (busy) return;
+
+    if (storageError) {
+
+        return alert("請先處理原始資料讀取異常。");
+
+    }
+
+    if (dirty &&
+
+        !confirm("尚未儲存，確定離開？")) {
+
+        return;
+
+    }
+
+    draft = clone(record || newRecord());
+
+    dirty = false;
+
+    selectedPhase = "全部";
+
+    document.body.classList.remove("preview-mode");
+
+    $("previewBtn").textContent = "表格預覽";
+
+    $("topPreviewBtn").textContent = "表格預覽";
+
+    $("history").hidden = true;
+
+    $("editor").hidden = false;
+
+    renderEditor();
+
+    window.scrollTo(0, 0);
+
+}
+
+
+/* ==================================
+   27. 自動建立輸入欄位
+================================== */
+
+function control(parent, type, value, change) {
+
+    const node = el(
+
+        Array.isArray(type)
+
+            ? "select"
+
+            : type === "textarea"
+
+                ? "textarea"
+
+                : "input"
+
+    );
+
+    if (Array.isArray(type)) {
+
+        ["", ...type].forEach(v => {
+
+            const option = el(
+
+                "option", v || "請選擇"
+
+            );
+
+            option.value = v;
+
+            node.append(option);
+
+        });
+
+    } else if (type !== "textarea") {
+
+        if (
+
+            ["number", "signed", "integer"].includes(type)
+
+        ) {
+
+            node.type = "number";
+
+            node.step = type === "integer" ? "1" : "any";
+
+            if (type !== "signed") {
+
+                node.min = "0";
+
+            }
+
+        } else {
+
+            node.type = type || "text";
+
+        }
+
+    }
+
+    node.value = value ?? "";
+
+    const printValue = el(
+
+        "span",
+
+        type === "date"
+
+            ? roc(node.value) || "未填寫"
+
+            : node.value || "未填寫",
+
+        "print-value"
+
+    );
+
+    node.addEventListener("input", () => {
+
+        change(node.value);
+
+        printValue.textContent =
+
+            type === "date"
+
+                ? roc(node.value) || "未填寫"
+
+                : node.value || "未填寫";
+
+        dirty = true;
+
+    });
+
+    parent.append(node, printValue);
+
+    return node;
+
+}
+
+function renderFields(id, defs) {
+
+    $(id).replaceChildren();
+
+    defs.forEach(([key, label, type]) => {
+
+        const box = el("label", label);
+
+        control(
+
+            box,
+
+            type,
+
+            draft[key],
+
+            value => {
+
+                draft[key] = value;
+
+                updateMeasurements();
+
+                if (key === "sampleDate") {
+
+                    updateTestDates();
+
+                }
+
+            }
+
+        );
+
+        $(id).append(box);
+
+    });
+
+}
+
+function renderEditor() {
+
+    renderFields("fields", fieldDefs);
+
+    renderFields("foundationFields", foundationDefs);
+
+    renderFields("measureFields", measureDefs);
+
+    renderFields("steelFields", steelDefs);
+
+    renderFields("concreteFields", concreteDefs);
+
+    renderFields("review", reviewDefs);
+
+    renderFields("signatures", signatureDefs);
+
+    renderRows();
+
+    renderPhotos();
+
+    updateMeasurements();
+
+}
+
+
+/* ==================================
+   28. 施工前中後抽查表
+================================== */
+
+function renderRows() {
+
+    $("phases").replaceChildren();
+
+    ["全部", ...Object.keys(groups)].forEach(g => {
+
+        $("phases").append(
+
+            btn(g, () => {
+
+                selectedPhase = g;
+
+                renderRows();
+
+            }, selectedPhase === g)
+
+        );
+
+    });
+
+    $("rows").replaceChildren();
+
+    Object.keys(groups).forEach(g => {
+
+        const items = draft.items[g];
+
+        const phaseRow = el("tr");
+
+        const phaseCell = el("td", g, "phase");
+
+        phaseCell.colSpan = 4;
+
+        phaseRow.append(phaseCell);
+
+        if (
+
+            selectedPhase !== "全部" &&
+
+            selectedPhase !== g
+
+        ) {
+
+            phaseRow.classList.add("filtered");
+
+        }
+
+        $("rows").append(phaseRow);
+
+        items.forEach((item, index) => {
+
+            const row = el("tr");
+
+            if (
+
+                selectedPhase !== "全部" &&
+
+                selectedPhase !== g
+
+            ) {
+
+                row.classList.add("filtered");
+
+            }
+
+            row.classList.toggle(
+
+                "failed",
+
+                item.result === "×"
+
+            );
+
+            row.append(
+
+                el("td", `${index + 1}. ${item.name}`)
+
+            );
+
+            ["standard", "actual", "result"].forEach(key => {
+
+                const cell = el("td");
+
+                control(
+
+                    cell,
+
+                    key === "result"
+
+                        ? ["○", "×", "／"]
+
+                        : "textarea",
+
+                    item[key],
+
+                    value => {
+
+                        item[key] = value;
+
+                        row.classList.toggle(
+
+                            "failed",
+
+                            item.result === "×"
+
+                        );
+
+                        summary();
+
+                    }
+
+                );
+
+                row.append(cell);
+
+            });
+
+            $("rows").append(row);
+
+        });
+
+    });
+
+    summary();
+
+}
+
+
+/* ==================================
+   29. 抽查結果統計
+================================== */
+
+function summary() {
+
+    const items = Object.keys(groups)
+
+        .flatMap(g => draft.items[g]);
+
+    const count = v =>
+
+        items.filter(i => i.result === v).length;
+
+    $("stats").replaceChildren();
+
+    [
+
+        ["合格", count("○"), "ok"],
+
+        ["有缺失", count("×"), "bad"],
+
+        ["不適用", count("／"), ""],
+
+        ["未判定", count(""), ""]
+
+    ].forEach(([label, number, cls]) => {
+
+        const box = el("div", label, "stat");
+
+        box.append(
+
+            el("strong", String(number), cls)
+
+        );
+
+        $("stats").append(box);
+
+    });
+
+    renderDefects();
+
+}
+
+
+/* ==================================
+   30. 自動整理缺失事項
+================================== */
+
+function getDefects(record) {
+
+    return Object.keys(groups).flatMap(g =>
+
+        record.items[g]
+
+            .filter(i => i.result === "×")
+
+            .map(i => ({
+
+                group: g,
+
+                name: i.name,
+
+                actual: i.actual
+
+            }))
+
+    );
+
+}
+
+function renderDefects() {
+
+    const defects = getDefects(draft);
+
+    $("defectList").replaceChildren();
+
+    if (!defects.length) {
+
+        $("defectList").append(
+
+            el("p", "目前尚無標記缺失項目", "muted")
+
+        );
+
+        return;
+
+    }
+
+    defects.forEach((item, index) => {
+
+        const box = el(
+
+            "div", undefined, "defect-card"
+
+        );
+
+        box.append(
+
+            el("strong",
+
+                `缺失 ${index + 1}｜${item.name}`),
+
+            el("p",
+
+                `施工階段：${item.group}`),
+
+            el("p",
+
+                `實際情形：${item.actual || "尚未填寫"}`)
+
+        );
+
+        $("defectList").append(box);
+
+    });
+
+}
+
+
+/* ==================================
+   31. 施工照片管理
+================================== */
+
+function renderPhotos() {
+
+    $("photos").replaceChildren();
+
+    draft.photos.forEach((photo, index) => {
+
+        const box = el(
+
+            "div", undefined, "photo"
+
+        );
+
+        const img = el("img");
+
+        img.src = photo.src;
+
+        img.alt = "基礎版施工照片 " + (index + 1);
+
+        box.append(
+
+            el("p", "施工照片 " + (index + 1)),
+
+            img
+
+        );
+
+        control(
+
+            box,
+
+            [
+
+                "基底及PC施工",
+
+                "基礎版下層鋼筋",
+
+                "基礎版上層鋼筋",
+
+                "鋼筋保護層",
+
+                "鋼筋搭接及續接器",
+
+                "柱牆預留筋",
+
+                "機電預埋及接地",
+
+                "防水及止水設施",
+
+                "模板及施工縫",
+
+                "混凝土澆置",
+
+                "混凝土養生",
+
+                "改善前",
+
+                "改善後",
+
+                "其他"
+
+            ],
+
+            photo.type || "其他",
+
+            v => photo.type = v
+
+        );
+
+        const note = control(
+
+            box,
+
+            "textarea",
+
+            photo.note,
+
+            v => photo.note = v
+
+        );
+
+        note.placeholder =
+
+            "輸入施工位置、量測數值及照片說明";
+
+        const remove = btn("移除照片", () => {
+
+            if (busy) return;
+
+            draft.photos.splice(index, 1);
+
+            dirty = true;
+
+            renderPhotos();
+
+        });
+
+        remove.className = "no-print edit-only bad";
+
+        box.append(remove);
+
+        $("photos").append(box);
+
+    });
+
+}
+
+
+/* ==================================
+   32. 照片上傳及自動壓縮
+================================== */
+
+$("photoInput").onchange = async e => {
+
+    if (busy || !draft) return;
+
+    busy = true;
+
+    const type = $("photoType").value;
+
+    try {
+
+        for (const file of e.target.files) {
+
+            if (!file.type.startsWith("image/")) {
+
+                continue;
+
+            }
+
+            const url = URL.createObjectURL(file);
+
+            try {
+
+                const img = new Image();
+
+                img.src = url;
+
+                await img.decode();
+
+                const ratio = Math.min(
+
+                    1,
+
+                    1600 / Math.max(
+
+                        img.width,
+
+                        img.height
+
+                    )
+
+                );
+
+                const canvas =
+
+                    document.createElement("canvas");
+
+                canvas.width = Math.max(
+
+                    1,
+
+                    Math.round(img.width * ratio)
+
+                );
+
+                canvas.height = Math.max(
+
+                    1,
+
+                    Math.round(img.height * ratio)
+
+                );
+
+                const ctx = canvas.getContext("2d");
+
+                ctx.fillStyle = "white";
+
+                ctx.fillRect(
+
+                    0,
+
+                    0,
+
+                    canvas.width,
+
+                    canvas.height
+
+                );
+
+                ctx.drawImage(
+
+                    img,
+
+                    0,
+
+                    0,
+
+                    canvas.width,
+
+                    canvas.height
+
+                );
+
+                draft.photos.push({
+
+                    src: canvas.toDataURL(
+
+                        "image/jpeg", 0.8
+
+                    ),
+
+                    type,
+
+                    note: ""
+
+                });
+
+                dirty = true;
+
+            } catch (error) {
+
+                alert("無法讀取照片：" + file.name);
+
+            } finally {
+
+                URL.revokeObjectURL(url);
+
+            }
+
+        }
+
+        renderPhotos();
+
+    } finally {
+
+        busy = false;
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* ==================================
+   33. 儲存抽查紀錄
+================================== */
+
+$("saveBtn").onclick = () => {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    if (
+
+        !draft.date ||
+
+        !draft.number.trim() ||
+
+        !draft.number.startsWith("EB08-") ||
+
+        !String(draft.location || "").trim()
+
+    ) {
+
+        return alert(
+
+            "請填寫日期、EB08抽查編號及抽查位置"
+
+        );
+
+    }
+
+    if (records.some(r =>
+
+        r.id !== draft.id &&
+
+        r.number === draft.number
+
+    )) {
+
+        return alert("抽查編號重複");
+
+    }
+
+    const numericDefs = [
+
+        ...foundationDefs,
+
+        ...measureDefs,
+
+        ...steelDefs,
+
+        ...concreteDefs
+
+    ].filter(d =>
+
+        ["number", "signed", "integer"].includes(d[2])
+
+    );
+
+    for (const [key, label, type] of numericDefs) {
+
+        const value = String(draft[key] ?? "").trim();
+
+        if (!value) continue;
+
+        const n = Number(value);
+
+        if (
+
+            !Number.isFinite(n) ||
+
+            (type !== "signed" && n < 0) ||
+
+            (type === "integer" && !Number.isInteger(n))
+
+        ) {
+
+            return alert("請確認數值：" + label);
+
+        }
+
+    }
+
+    const positiveFields = [
+
+        "designThickness",
+
+        "actualThickness",
+
+        "bottomXSpacing",
+
+        "bottomYSpacing",
+
+        "topXSpacing",
+
+        "topYSpacing"
+
+    ];
+
+    for (const key of positiveFields) {
+
+        const value = String(draft[key] ?? "").trim();
+
+        if (value && Number(value) <= 0) {
+
+            return alert("厚度及鋼筋間距須大於0");
+
+        }
+
+    }
+
+    const defects = getDefects(draft);
+
+    if (
+
+        defects.length &&
+
+        draft.reviewResult === "無缺失"
+
+    ) {
+
+        return alert(
+
+            "仍有缺失項目，請確認複查結果。"
+
+        );
+
+    }
+
+    if (
+
+        defects.length &&
+
+        draft.reviewResult === "已改善完成" &&
+
+        (
+
+            !draft.reviewDate ||
+
+            !String(draft.reviewPerson || "").trim() ||
+
+            !String(draft.improvement || "").trim()
+
+        )
+
+    ) {
+
+        return alert(
+
+            "結案前請填寫改善情形、複查日期及複查人員。"
+
+        );
+
+    }
+
+    if (
+
+        defects.length &&
+
+        draft.reviewResult !== "已改善完成" &&
+
+        !confirm(
+
+            "本次抽查仍有缺失，請持續追蹤改善。\n確定儲存？"
+
+        )
+
+    ) {
+
+        return;
+
+    }
+
+    if (persist([
+
+        ...records.filter(r => r.id !== draft.id),
+
+        clone(draft)
+
+    ])) {
+
+        dirty = false;
+
+        alert("基礎版工程抽查紀錄已儲存");
+
+    }
+
+};
+
+
+/* ==================================
+   34. A4表格預覽
+================================== */
+
+function togglePreview() {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    const preview =
+
+        document.body.classList.toggle("preview-mode");
+
+    const label = preview
+
+        ? "返回編輯"
+
+        : "表格預覽";
+
+    $("previewBtn").textContent = label;
+
+    $("topPreviewBtn").textContent = label;
+
+    window.scrollTo(0, 0);
+
+}
+
+$("previewBtn").onclick = togglePreview;
+
+$("topPreviewBtn").onclick = togglePreview;
+
+
+/* ==================================
+   35. PDF列印
+================================== */
+
+$("printBtn").onclick = async () => {
+
+    if (busy) {
+
+        return alert("照片處理中，請稍候");
+
+    }
+
+    busy = true;
+
+    const oldTitle = document.title;
+
+    try {
+
+        const images = [
+
+            ...$("photos").querySelectorAll("img")
+
+        ];
+
+        await Promise.all(
+
+            images.map(img => img.decode())
+
+        );
+
+        await new Promise(resolve => {
+
+            requestAnimationFrame(() => {
+
+                requestAnimationFrame(resolve);
+
+            });
+
+        });
+
+        document.title =
+
+            draft.number + "_基礎版工程抽查";
+
+        window.print();
+
+    } catch (error) {
+
+        alert("照片尚未正確載入，請確認照片。");
+
+    } finally {
+
+        document.title = oldTitle;
+
+        busy = false;
+
+    }
+
+};
+
+
+/* ==================================
+   36. 返回歷史紀錄
+================================== */
+
+function closeEditor() {
+
+    if (busy) return;
+
+    if (
+
+        dirty &&
+
+        !confirm("尚未儲存，確定返回？")
+
+    ) {
+
+        return;
+
+    }
+
+    dirty = false;
+
+    draft = null;
+
+    document.body.classList.remove("preview-mode");
+
+    $("editor").hidden = true;
+
+    $("history").hidden = false;
+
+    renderHistory();
+
+    window.scrollTo(0, 0);
+
+}
+
+$("closeBtn").onclick = closeEditor;
+
+$("topCloseBtn").onclick = closeEditor;
+
+$("newBtn").onclick = () => openEditor();
+
+$("search").oninput = renderHistory;
+
+
+/* ==================================
+   37. 匯出JSON備份
+================================== */
+
+$("exportBtn").onclick = () => {
+
+    if (storageError) {
+
+        return alert("原始資料讀取異常，暫停一般備份。");
+
+    }
+
+    const blob = new Blob(
+
+        [JSON.stringify(records, null, 2)],
+
+        {type: "application/json"}
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = el("a");
+
+    a.href = url;
+
+    a.download =
+
+        "EB08_基礎版工程備份_" + today() + ".json";
+
+    a.click();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+
+};
+
+
+/* ==================================
+   38. 匯入JSON備份
+================================== */
+
+$("importBtn").onclick = () => {
+
+    $("importFile").click();
+
+};
+
+$("importFile").onchange = async e => {
+
+    try {
+
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        const data = JSON.parse(await file.text());
+
+        if (
+
+            !Array.isArray(data) ||
+
+            !data.every(validRecord)
+
+        ) {
+
+            throw new Error("備份格式錯誤");
+
+        }
+
+        const message = storageError
+
+            ? "原始資料無法讀取，匯入將取代原始內容，確定繼續？"
+
+            : "確定匯入備份？相同ID紀錄將更新。";
+
+        if (confirm(message)) {
+
+            const map = new Map(
+
+                records.map(r => [r.id, r])
+
+            );
+
+            data.forEach(r => map.set(r.id, r));
+
+            const merged = [...map.values()];
+
+            const numbers = merged.map(r => r.number);
+
+            if (new Set(numbers).size !== numbers.length) {
+
+                throw new Error("抽查編號重複");
+
+            }
+
+            persist(merged, true);
+
+        }
+
+    } catch (error) {
+
+        alert("備份格式錯誤或抽查編號重複，未匯入");
+
+    } finally {
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* ==================================
+   39. 防止未儲存離開
+================================== */
+
+window.addEventListener("beforeunload", e => {
+
+    if (dirty || busy) {
+
+        e.preventDefault();
+
+        e.returnValue = "";
+
+    }
+
+});
+
+
+/* ==================================
+   40. 啟動網頁
+================================== */
+
+renderHistory();
+
+</script>
+
+</body>
+</html>

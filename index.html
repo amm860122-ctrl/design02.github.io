@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>監造管理平台 V4.0</title>
+
+<style>
+
+/* =====================================
+   01 基本設定
+===================================== */
+
+:root {
+    --sidebar: 230px;
+    --navy: #1d3044;
+    --blue: #2869ca;
+    --background: #edf2f6;
+    --border: #e1e7ed;
+    --text: #203247;
+    --muted: #718096;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.94);
+}
+
+
+/* =====================================
+   02 左側導覽選單
+===================================== */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar);
+    background: linear-gradient(
+        160deg,
+        #263d54,
+        #172637
+    );
+    color: white;
+    padding: 22px 12px;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.brand {
+    padding: 0 12px 22px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #ffffff25;
+}
+
+.brand h2 {
+    font-size: 21px;
+    letter-spacing: 1px;
+}
+
+.brand small {
+    font-size: 10px;
+    color: #c2cfdf;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover {
+    background: #ffffff18;
+}
+
+.sidebar nav a.active {
+    background: #2e6ed1;
+}
+
+.nav-icon {
+    width: 24px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.sidebar-footer {
+    margin-top: 40px;
+    padding: 20px 12px;
+    border-top: 1px solid #ffffff25;
+    color: #b9cadb;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   03 主要工作區
+===================================== */
+
+.workspace {
+    margin-left: var(--sidebar);
+    min-height: 100vh;
+}
+
+.topbar {
+    min-height: 68px;
+    padding: 12px 24px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h1 {
+    font-size: 21px;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#current-date {
+    color: #32775e;
+    font-size: 14px;
+    font-weight: bold;
+    background: #eff7f2;
+    padding: 8px 14px;
+    border-radius: 7px;
+}
+
+.dashboard {
+    padding: 18px;
+    max-width: 1800px;
+    margin: auto;
+    display: grid;
+    gap: 14px;
+}
+
+
+/* =====================================
+   04 共用卡片
+===================================== */
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 7px #25364a08;
+    min-width: 0;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.card-header h2 {
+    font-size: 17px;
+}
+
+.more {
+    font-size: 12px;
+    color: #2869aa;
+    white-space: nowrap;
+}
+
+.more:hover {
+    text-decoration: underline;
+}
+
+.small-text {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* =====================================
+   05 工程基本資訊
+===================================== */
+
+.project-card {
+    display: grid;
+    grid-template-columns: 240px 1fr 215px;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.project-image {
+    width: 100%;
+    height: 100%;
+    min-height: 175px;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 7px;
+    background: #e7eef6;
+}
+
+.project-title {
+    font-size: 25px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.project-status {
+    background: #e3f4e9;
+    color: #177147;
+    padding: 3px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.verse {
+    color: #718096;
+    font-size: 13px;
+    margin: 7px 0 15px;
+}
+
+.project-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 18px;
+}
+
+.project-info p {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.project-info strong {
+    color: #526578;
+}
+
+.project-date {
+    padding: 16px;
+    background: #edf4f7;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+#completion-date {
+    font-weight: bold;
+}
+
+#countdown-days {
+    color: #c53030;
+    font-weight: bold;
+}
+
+.scripture {
+    border-top: 1px solid #d5e0e8;
+    padding-top: 12px;
+    color: #526578;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   06 工程數據卡片
+===================================== */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+    gap: 12px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.summary-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    color: white;
+}
+
+.green {
+    background: #239b69;
+}
+
+.red {
+    background: #df5057;
+}
+
+.blue {
+    background: #347fd6;
+}
+
+.orange {
+    background: #e89138;
+}
+
+.purple {
+    background: #8057c7;
+}
+
+.summary-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.summary-label {
+    font-size: 13px;
+    color: #536779;
+}
+
+.summary-value {
+    font-size: 27px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.summary-date {
+    font-size: 19px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.summary-note {
+    color: #718096;
+    font-size: 11px;
+}
+
+#actual-progress {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+#project-progress {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#progress-difference {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#progress-source {
+    font-size: 11px;
+    color: #718096;
+    margin-top: 5px;
+}
+
+
+/* =====================================
+   07 進度條
+===================================== */
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 6px;
+    background: #e3eaf0;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #239b69;
+    border-radius: 6px;
+    transition: width 0.3s;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 65px;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.chart-row strong {
+    font-size: 12px;
+    text-align: right;
+}
+
+.chart-scale {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 65px 0 90px;
+    font-size: 11px;
+    color: #718096;
+}
+
+#planned-bar {
+    background: #397ed6;
+}
+
+#actual-bar {
+    background: #239b69;
+}
+
+
+/* =====================================
+   08 中間管理區
+===================================== */
+
+.middle-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.site-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.site-table th {
+    width: 90px;
+    background: #f5f7fa;
+    color: #526578;
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.site-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #edf0f4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#site-source {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #718096;
+}
+
+
+/* =====================================
+   09 工作提醒
+===================================== */
+
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.notice:last-child {
+    border-bottom: none;
+}
+
+.notice-dot {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    margin-top: 7px;
+    border-radius: 50%;
+}
+
+.notice strong {
+    font-size: 13px;
+}
+
+.notice p {
+    color: #718096;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   10 下方資訊區
+===================================== */
+
+.lower-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 0.95fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.photo-card {
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    color: #203247;
+    min-width: 0;
+}
+
+.photo-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+}
+
+.photo-card strong {
+    display: block;
+    font-size: 12px;
+    margin-top: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.photo-card small {
+    font-size: 11px;
+    color: #718096;
+}
+
+.empty-photo {
+    color: #718096;
+    text-align: center;
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+.data-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+
+/* =====================================
+   11 快速操作
+===================================== */
+
+.quick-buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.quick-buttons button {
+    border: none;
+    border-radius: 7px;
+    padding: 14px 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.extra-tools {
+    font-size: 13px;
+    color: #718096;
+}
+
+.extra-tools summary {
+    cursor: pointer;
+}
+
+.extra-tools form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.extra-tools input,
+.extra-tools button {
+    padding: 7px;
+    border: 1px solid #d5dce5;
+    border-radius: 5px;
+    max-width: 100%;
+}
+
+.photo-upload {
+    margin-top: 15px;
+}
+
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.gallery img {
+    max-width: 130px;
+    max-height: 100px;
+    object-fit: contain;
+}
+
+
+/* =====================================
+   12 照片放大
+===================================== */
+
+#dashboard-photo-preview {
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    max-width: 92vw;
+    max-height: 94vh;
+}
+
+#dashboard-photo-preview::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+#dashboard-photo-preview img {
+    display: block;
+    max-width: 85vw;
+    max-height: 78vh;
+    object-fit: contain;
+    margin: auto;
+}
+
+#dashboard-photo-preview button {
+    display: block;
+    margin: 10px 0 0 auto;
+    padding: 8px 20px;
+    background: #2869ca;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+
+/* =====================================
+   13 響應式版面
+===================================== */
+
+@media (max-width: 1250px) {
+
+    :root {
+        --sidebar: 195px;
+    }
+
+    .project-card {
+        grid-template-columns: 190px 1fr;
+    }
+
+    .project-date {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .scripture {
+        border: none;
+        padding: 0;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .middle-grid,
+    .lower-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .middle-grid > :last-child,
+    .lower-grid > :last-child {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 12px;
+    }
+
+    .brand {
+        border: none;
+        padding: 0 0 10px;
+        margin: 0;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar nav a {
+        white-space: nowrap;
+        padding: 8px 10px;
+    }
+
+    .sidebar-footer,
+    .nav-icon {
+        display: none;
+    }
+
+    .workspace {
+        margin-left: 0;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dashboard {
+        padding: 10px;
+    }
+
+    .project-card {
+        grid-template-columns: 1fr;
+    }
+
+    .project-image {
+        height: 220px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .middle-grid,
+    .lower-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .middle-grid > :last-child,
+    .lower-grid > :last-child {
+        grid-column: auto;
+    }
+
+    .quick-buttons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .project-info {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
+    }
+
+    .summary-value {
+        font-size: 21px;
+    }
+
+    .summary-date {
+        font-size: 15px;
+    }
+
+    #actual-progress {
+        font-size: 16px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+</style>
+<style>
+#work-calendar{min-width:0;margin-bottom:16px}
+#work-calendar h2{font-size:18px;margin:0}#work-calendar h3{font-size:15px;margin:0 0 10px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cal-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cal-tools label{display:flex;align-items:center;gap:5px;font-size:12px}
+.cal-tools button,#cal-dialog button,.cal-tools select,.cal-tools input{font:inherit;font-size:13px;background:white;border:1px solid #cbd7e0;border-radius:6px;color:#20384c;padding:7px 9px;cursor:pointer}
+.cal-tools .cal-primary,#cal-dialog .cal-primary{background:#16354a;color:white;border-color:#16354a}
+.cal-small{font-size:12px;color:#657889;margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+.cal-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:12px}.cal-legend span{display:flex;align-items:center;gap:5px}.cal-dot{height:9px;width:9px;border-radius:2px;display:inline-block}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-week{text-align:center;font-size:12px;color:#607181;padding:7px}.cal-week:first-child,.cal-week:nth-child(7){color:#b85252}
+.cal-cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:104px;border:1px solid #dce5eb;border-radius:6px;background:#f7f9fb;padding:6px;text-align:left;color:#263b4b;cursor:pointer;min-width:0;font:inherit}
+.cal-cell:hover{border-color:#3e7aa9}.cal-cell.cal-selected{border:2px solid #16354a;padding:5px;background:#edf5fc}.cal-cell.cal-now .cal-num{background:#16354a;color:#fff;border-radius:4px}.cal-cell.cal-weekend .cal-num,.cal-cell.cal-holiday .cal-num{color:#b85252}.cal-cell.cal-now .cal-num{color:white}.cal-num{font-weight:700;width:26px;text-align:center;font-size:13px}
+.cal-tag{display:block;padding:3px 5px;border-radius:4px;color:white;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-more{font-size:11px;color:#556a7b}.cal-blank{background:#f1f4f6;border-radius:6px}
+.cal-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.cal-sub{border:1px solid #dce5eb;border-radius:8px;padding:12px;min-width:0}
+.cal-event{padding:8px 0;border-bottom:1px solid #e4e9ed;display:flex;align-items:flex-start;gap:7px;overflow-wrap:anywhere}.cal-event:last-child{border:0}.cal-event a{color:#2a6797;text-decoration:underline}.cal-event button{margin-left:6px;border:1px solid #cbd7e0;background:white;border-radius:4px;cursor:pointer;padding:3px 6px}.cal-event .cal-dot{margin-top:5px;flex-shrink:0}
+.cal-settings{margin-bottom:12px}.cal-settings summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+#cal-dialog{width:min(520px,94vw);border:1px solid #cbd7e0;border-radius:10px;padding:18px;color:#243e50}#cal-dialog::backdrop{background:#102c4080}#cal-form{display:grid;gap:12px}#cal-form label{display:grid;gap:5px;font-size:13px}#cal-form input,#cal-form select,#cal-form textarea{font:inherit;border:1px solid #ccd6dc;border-radius:6px;padding:8px;min-width:0}#cal-form label:has(input[type=checkbox]){display:flex}
+@media(max-width:800px){.cal-grid{gap:3px}.cal-cell{min-height:75px;padding:3px}.cal-cell.cal-selected{padding:2px}.cal-tag{font-size:9px;padding:2px}.cal-bottom{grid-template-columns:1fr}.cal-num{font-size:12px}.cal-week{padding:3px}}
+@media print{@page{size:A4 portrait;margin:10mm}body.cal-printing{background:white}body.cal-printing .sidebar,body.cal-printing .topbar,body.cal-printing .workspace main>*:not(#calendar-home-row),body.cal-printing .cal-tools,body.cal-printing .cal-settings,body.cal-printing #cal-dialog{display:none!important}body.cal-printing .workspace{margin:0!important}body.cal-printing .workspace main{padding:0!important;display:block!important}body.cal-printing #work-calendar{padding:5px;border:0;box-shadow:none}body.cal-printing .cal-grid{gap:3px}body.cal-printing .cal-cell{min-height:70px;break-inside:avoid;padding:3px}body.cal-printing .cal-tag{font-size:8pt;white-space:normal}body.cal-printing .cal-bottom{grid-template-columns:1fr 1fr}body.cal-printing *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+</style>
+<style>
+
+/* V1.1 首頁精簡版 */
+.cal-home-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.cal-home-row #work-calendar{margin:0;min-width:0}
+.cal-home-row>.card{min-width:0}
+.middle-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.middle-grid>:last-child{grid-column:auto!important}
+.lower-grid{grid-template-columns:1fr}
+.lower-grid>:last-child{grid-column:auto!important}
+#work-calendar .cal-head{gap:6px;margin-bottom:9px}
+#work-calendar .cal-grid{gap:4px}
+#work-calendar .cal-cell{min-height:65px;padding:4px}
+#work-calendar .cal-cell.cal-selected{padding:3px}
+#work-calendar .cal-tag{font-size:10px;padding:2px 4px}
+#work-calendar .cal-legend{gap:6px 9px;font-size:11px}
+#work-calendar .cal-tools button,#work-calendar .cal-tools select{font-size:12px;padding:5px 7px}
+#cal-day-dialog{width:min(640px,94vw);max-height:80vh;overflow:auto;border:1px solid #cbd7e0;border-radius:10px;padding:18px;color:#243e50}
+#cal-day-dialog::backdrop{background:#102c4080}
+#cal-day-dialog h3{margin:0}
+#cal-day-close{font:inherit;border:1px solid #cbd7e0;border-radius:5px;background:white;padding:6px 12px;cursor:pointer}
+@media(max-width:1000px){.cal-home-row{grid-template-columns:1fr}}
+@media(max-width:850px){.middle-grid{grid-template-columns:1fr}}
+@media print{
+ body.cal-printing .workspace main>*:not(#calendar-home-row){display:none!important}
+ body.cal-printing #calendar-home-row{display:block!important}
+ body.cal-printing #calendar-home-row>*:not(#work-calendar){display:none!important}
+ body.cal-printing #work-calendar{width:100%;max-width:none}
+ body.cal-printing #cal-day-dialog{display:none!important}
+}
+
+</style>
+<style>
+#defect-dialog{width:min(1050px,95vw);max-height:85vh;overflow:auto;padding:18px;border:1px solid #cbd7e0;border-radius:12px;color:#243e50}
+#defect-dialog::backdrop{background:#102c4080}
+#defect-dialog button,.defect-link{font:inherit;border:1px solid #cbd7e0;border-radius:5px;padding:5px 9px;background:#fff;color:#306e97;cursor:pointer}
+.defect-link{border:0;padding:0;background:transparent;font-size:12px}
+.notice>div{flex:1;min-width:0}
+.notice-list{display:grid;gap:5px;max-height:272px;overflow:auto;margin:6px 0;padding-right:4px}
+.notice-list:empty{display:none}
+.notice-item{padding:7px 9px;border:1px solid #e2e8f0;border-left:3px solid #9aabb8;border-radius:6px;background:#f8fafc;overflow-wrap:anywhere}
+.notice-item.is-late{border-left-color:#b85252;background:#fff7f7}
+.notice-item.is-due{border-left-color:#d99a40;background:#fffaf0}
+.notice-item a{font-size:12px;font-weight:600;color:#285d82}
+.notice-item p{margin:3px 0 0;white-space:pre-wrap;font-size:12px}
+.notice-item .notice-state{font-weight:600;color:#8b622c}
+.notice-item.is-late .notice-state{color:#b85252}
+.defect-table{width:100%;min-width:750px;border-collapse:collapse;font-size:13px;margin-top:12px}
+.defect-table td,.defect-table th{border-bottom:1px solid #dce5eb;padding:8px;vertical-align:top;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.defect-table th{background:#edf2f6}
+@media print{#defect-dialog{display:none!important}}
+</style><style>
+/* V1.4 首頁欄位調整：2/4 + 1/4 + 1/4 */
+.cal-home-row{
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);
+    gap:14px;
+    align-items:start;
+}
+#work-reminders,#site-status,.middle-grid>.card{min-width:0}
+#work-reminders .work-reminder-scroll{
+    max-height:620px;
+    overflow:auto;
+    overscroll-behavior:contain;
+    padding-right:5px;
+}
+#work-reminders .notice-list{max-height:none;overflow:visible;padding-right:0}
+#work-reminders .notice{gap:7px;padding:8px 0}
+#work-reminders .notice-item{padding:6px 7px}
+#site-status .card-header{flex-wrap:wrap}
+#site-status .site-table{table-layout:fixed}
+#site-status .site-table th{width:76px;padding:9px 6px}
+#site-status .site-table td{padding:9px 6px;overflow-wrap:anywhere}
+.middle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1200px){
+    .cal-home-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #work-calendar{grid-column:1/-1}
+}
+@media(max-width:850px){
+    .cal-home-row,.middle-grid{grid-template-columns:minmax(0,1fr)}
+    #work-calendar{grid-column:auto}
+    #work-reminders .work-reminder-scroll{max-height:560px}
+}
+@media print{
+    body.cal-printing #work-calendar{grid-column:auto}
+}
+</style>
+<style>
+.summary-dialog{width:min(1050px,95vw);max-height:85vh;overflow:auto;padding:18px;border:1px solid #cbd7e0;border-radius:12px;color:#243e50}
+.summary-dialog::backdrop{background:#102c4080}
+.summary-dialog button{font:inherit;border:1px solid #cbd7e0;border-radius:5px;padding:5px 9px;background:#fff;color:#306e97;cursor:pointer}
+.summary-dialog .cal-head{margin-bottom:10px}
+.summary-dialog .cal-tools{margin:10px 0}
+.summary-dialog .cal-tools a{font-size:13px;color:#306e97}
+.summary-table-wrap{overflow:auto}
+.summary-dialog .defect-table{min-width:680px}
+.summary-dialog .defect-table a{white-space:nowrap;color:#306e97}
+.summary-card[aria-haspopup="dialog"]:hover{border-color:#8aaac2;cursor:pointer}
+.summary-card[aria-haspopup="dialog"]:focus-visible{outline:2px solid #347fd6;outline-offset:2px}
+@media(max-width:600px){.summary-dialog{padding:12px}.summary-dialog h2{font-size:18px}}
+@media print{.summary-dialog{display:none!important}}
+</style>
+<style>
+/* V1.6 固定左側選單，僅切換右側工作區 */
+#portal-module[hidden]{display:none!important}
+#portal-module{width:100%;height:100vh;height:100dvh;min-width:0;background:var(--background)}
+#portal-frame{display:block;width:100%;height:100%;border:0;background:var(--background)}
+body.portal-module-open #portal-home-topbar,
+body.portal-module-open #portal-home-dashboard{display:none!important}
+body.portal-module-open{overflow:hidden}
+@media(max-width:850px){
+    body.portal-module-open .sidebar{position:sticky;top:0}
+    body.portal-module-open #portal-module{height:calc(100vh - var(--portal-mobile-nav-height, 120px));height:calc(100dvh - var(--portal-mobile-nav-height, 120px))}
+}
+@media print{
+    #portal-module{display:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================
+     左側選單
+====================================== -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <h2>▥ 監造管理平台</h2>
+
+        <small>
+            Construction Supervision Platform
+        </small>
+
+    </div>
+
+    <nav>
+
+        <a href="index.html" class="active">
+            <span class="nav-icon">⌂</span>
+            首頁／專案總覽
+        </a>
+
+        <a href="施工日誌/log_old.html">
+            <span class="nav-icon">▤</span>
+            工程日誌
+        </a>
+
+        <a href="監造報表/DSU.html">
+            <span class="nav-icon">▧</span>
+            監造報表
+        </a>
+
+        <a href="#latest-photos">
+            <span class="nav-icon">▣</span>
+            工地照片
+        </a>
+
+        <a href="施工抽查/EB01.html#defects">
+            <span class="nav-icon">⚠</span>
+            缺失追蹤
+        </a>
+
+        <a href="pending.html">
+            <span class="nav-icon">▰</span>
+            待審文件
+        </a>
+
+        <a href="gantt.html">
+            <span class="nav-icon">▥</span>
+            工程進度
+        </a>
+
+        <a href="施工抽查/inspection.html">
+            <span class="nav-icon">✓</span>
+            施工抽查
+        </a>
+
+        <a href="材料管理/meet2.html">
+            <span class="nav-icon">◇</span>
+            材料管理
+        </a>
+
+        <a href="估驗計價/valuation.html">
+            <span class="nav-icon">$</span>
+            估驗計價
+        </a>
+
+        <a href="meet.html">
+            <span class="nav-icon">▦</span>
+            會議記錄
+        </a>
+
+        <a href="每月報表/MSR.html">
+            <span class="nav-icon">▤</span>
+            每月報表
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        信友堂新建工程
+        <br>
+        工程品質・進度管理
+    </div>
+
+</aside>
+
+
+<!-- =====================================
+     右側工作區
+====================================== -->
+
+<div class="workspace" id="portal-workspace">
+
+    <div class="topbar" id="portal-home-topbar">
+
+        <div>
+
+            <h1>專案總覽</h1>
+
+            <p>信友堂新建工程｜監造工作台</p>
+
+        </div>
+
+        <div id="current-date">
+            今天日期：載入中...
+        </div>
+
+    </div>
+
+
+<main class="dashboard" id="portal-home-dashboard">
+
+
+<!-- =====================================
+     工程基本資訊
+====================================== -->
+
+<section class="card project-card">
+
+    <img
+        src="aaba.png"
+        class="project-image"
+        alt="信友堂新建工程透視圖"
+    >
+
+    <div>
+
+        <h2 class="project-title">
+
+            信友堂新建工程
+
+            <span class="project-status">
+                施工中
+            </span>
+
+        </h2>
+
+        <p class="verse">
+            因為耶和華本為善，他的慈愛永遠長存。
+            — 詩篇 118:1
+        </p>
+
+        <div class="project-info">
+
+            <p><strong>工程編號：</strong>001</p>
+
+            <p>
+                <strong>營造廠：</strong>
+                新雄營造股份有限公司
+            </p>
+
+            <p><strong>業主：</strong>信友堂</p>
+
+            <p>
+                <strong>基地位置：</strong>
+                大安區羅斯福路 韓偉館
+            </p>
+
+            <p>
+                <strong>設計：</strong>
+                程景玄建築師事務所
+            </p>
+
+            <p>
+                <strong>開工日期：</strong>
+                2024/03/01
+            </p>
+
+            <p>
+                <strong>監造：</strong>
+                程景玄建築師事務所
+            </p>
+
+            <p>
+                <strong>建照字號：</strong>
+                112建字第0040號
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="project-date">
+
+        <p id="completion-date">
+            竣工日期：2028/8/16
+        </p>
+
+        <p id="countdown-days">
+            計算中...
+        </p>
+
+        <p class="scripture">
+
+            凡你手所做的，
+            都要盡力去做。
+
+            <br>
+
+            — 傳道書 9:10
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     工程數據卡片
+====================================== -->
+
+<section class="summary-grid">
+
+    <!-- 工程進度 -->
+
+    <div class="card summary-card">
+
+        <div class="summary-icon green">↗</div>
+
+        <div class="summary-content">
+
+            <p id="actual-progress">
+                工程實際進度：--%
+            </p>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     id="metric-bar"></div>
+            </div>
+
+            <p id="project-progress">
+                工程預定進度：--%
+            </p>
+
+            <p id="progress-difference"></p>
+
+            <p id="progress-source">
+                等待監造報表
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 待改善缺失 -->
+
+    <a href="施工抽查/EB01.html#defects"
+       class="card summary-card" id="defect-card" aria-haspopup="dialog">
+
+        <div class="summary-icon red">⚠</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">待改善缺失</p>
+
+            <p class="summary-value" id="defect-count">—</p>
+
+            <p class="summary-note" id="defect-source">等待读取施工抽查</p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 待審文件 -->
+
+    <a href="pending.html"
+       class="card summary-card" id="pending-card" aria-haspopup="dialog">
+
+        <div class="summary-icon blue">▤</div>
+
+        <div class="summary-content">
+
+<p class="summary-label">待審文件</p>
+
+<p class="summary-value" id="pending-count">
+    —
+</p>
+
+<p class="summary-note" id="pending-source">
+    等待读取待審文件
+</p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 待查驗 -->
+
+    <a href="材料管理/meet2.html"
+       class="card summary-card" id="material-card" aria-haspopup="dialog">
+
+        <div class="summary-icon orange">✓</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">待查驗</p>
+
+            <p class="summary-value" id="material-count">—</p>
+
+            <p class="summary-note" id="material-source">等待读取材料管理</p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 工務會議 -->
+
+    <a href="meet.html"
+       class="card summary-card" id="meeting-card" aria-haspopup="dialog">
+
+        <div class="summary-icon purple">▦</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">
+                下次工務會議
+            </p>
+
+            <p class="summary-date" id="meeting-card-date">—</p>
+
+            <p class="summary-note" id="meeting-card-note">等待读取會議紀錄</p>
+
+        </div>
+
+    </a>
+
+</section>
+
+
+<!-- =====================================
+     快速操作
+====================================== -->
+
+<section class="card quick-actions">
+
+    <div class="card-header">
+        <h2>快速操作</h2>
+    </div>
+
+    <div class="quick-buttons">
+
+        <button class="green"
+            data-portal-href="施工日誌/log_old.html">
+            新增工程日誌
+        </button>
+
+        <button class="blue"
+            data-portal-href="監造報表/DSU.html">
+            上傳監造報表
+        </button>
+
+        <button class="red"
+            data-portal-href="defects.html">
+            新增缺失
+        </button>
+
+        <button class="orange"
+            data-portal-href="施工抽查/inspection.html">
+            查驗申請
+        </button>
+
+        <button class="purple"
+            data-portal-href="meet.html">
+            新增會議
+        </button>
+
+    </div>
+
+</section>
+
+<!-- =====================================
+     中間資訊區
+====================================== -->
+
+<section class="cal-home-row" id="calendar-home-row">
+<section class="card" id="work-calendar">
+ <div class="cal-head"><div><h2>工程行事曆</h2><p class="cal-small" id="cal-source">正在讀取各模組紀錄…</p></div>
+ <div class="cal-tools"><button type="button" id="cal-prev">‹ 上月</button><button type="button" id="cal-today">今天</button><button type="button" id="cal-next">下月 ›</button><button type="button" id="cal-reload">更新</button><button type="button" id="cal-print">列印月曆</button></div></div>
+ <div class="cal-head"><h2 id="cal-title"></h2><div class="cal-tools"><label>年度 <select id="cal-year"></select></label><label>月份 <select id="cal-month"></select></label><button type="button" class="cal-primary" id="cal-add">＋ 新增工作</button></div></div>
+ <div id="cal-legend" class="cal-legend"></div>
+ <div class="cal-grid" id="cal-grid"></div>
+
+ <details class="cal-settings"><summary>固定會議及月報提醒設定</summary>
+ <div class="cal-tools"><label><input type="checkbox" id="cal-weekly"> 每週五工務會議預排</label><label>起始日期 <input type="date" id="cal-start"></label><label><input type="checkbox" id="cal-monthly"> 每月月底月報提醒</label><button type="button" id="cal-save-settings">儲存設定</button></div>
+ <p class="cal-small">每週固定星期五，起始日期落在其他星期會順延至下一個星期五。星期五遇國定假日或補假，該週停排且不增加期別；已登錄及手動排定的會議保留。115～116年以政府辦公日曆為準，其他年度假日尚待確認。</p></details>
+ <p class="cal-small">國定假日：115～116年依<a href="https://www.dgpa.gov.tw/information?pid=12574&amp;uid=2" target="_blank" rel="noopener">人事行政總處115年</a>、<a href="https://www.dgpa.gov.tw/information?pid=12983&amp;uid=41" target="_blank" rel="noopener">116年辦公日曆</a>。其他年度僅標示週末，未經核實不自動推算假日。</p>
+ <p class="cal-small">抽查次數只計 EB02～EB10 已儲存的抽查表；材料查驗、會議及月報另行顯示，避免重複計數。所有提醒須開啟網頁才會更新。</p>
+</section>
+    <!-- 工作提醒 -->
+
+    <div class="card" id="work-reminders">
+
+        <div class="card-header">
+            <h2>🔔 工作提醒</h2>
+        </div>
+        <div class="work-reminder-scroll" tabindex="0" aria-label="工作提醒明細">
+
+        <div class="notice">
+
+            <span class="notice-dot blue"></span>
+
+            <div>
+
+                <strong>工程進度更新</strong>
+
+                <p id="notice-progress">
+                    等待監造報表
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot green"></span>
+
+            <div>
+
+                <strong>工程日誌更新</strong>
+
+                <p id="notice-journal">
+                    等待读取工程日誌
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot orange"></span>
+
+            <div>
+
+                <strong>待審文件</strong>
+                <p id="pending-notice">等待读取待審文件</p>
+                <div class="notice-list" id="pending-reminder-list"></div>
+                <p><a href="pending.html">前往待審文件核對 →</a></p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <span class="notice-dot red"></span>
+            <div><strong>缺失改善追蹤</strong><p id="defect-notice">等待读取施工抽查</p><div class="notice-list" id="defect-reminder-list"></div><button type="button" id="defect-open" class="defect-link">查看缺失明細 →</button></div>
+        </div>
+
+        <div class="notice">
+            <span class="notice-dot orange"></span>
+            <div>
+                <strong>材料查驗提醒</strong>
+                <div id="material-reminders">等待读取材料管理</div>
+                <p id="material-file-notice"></p>
+                <p><a href="材料管理/meet2.html">查看材料管理 →</a></p>
+            </div>
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot purple"></span>
+
+            <div>
+
+                <strong>下次工務會議</strong>
+
+                <p id="cal-next-meeting">等待读取行事曆</p>
+                <p id="cal-meeting-count"></p><p id="cal-meeting-skips"></p>
+                <p><a href="每月報表/MSR.html">前往月報帶入會議 →</a></p>
+
+            </div>
+
+        </div>
+
+        </div>
+    </div>
+
+
+    <!-- 今日工地狀況 -->
+
+    <div class="card" id="site-status">
+
+        <div class="card-header">
+
+            <h2 id="site-status-title">
+                今日工地狀況
+            </h2>
+
+            <a href="施工日誌/log_old.html"
+               class="more">
+                查看日誌 →
+            </a>
+
+        </div>
+
+        <table class="site-table">
+
+            <tr>
+                <th>施工日期</th>
+                <td id="site-date">--</td>
+            </tr>
+
+            <tr>
+                <th>工地人員</th>
+                <td id="site-workers">--</td>
+            </tr>
+
+            <tr>
+                <th>施工項目</th>
+                <td id="site-item">--</td>
+            </tr>
+
+            <tr>
+                <th>施工位置</th>
+                <td id="site-location">--</td>
+            </tr>
+
+            <tr>
+                <th>施工說明</th>
+                <td id="site-note">--</td>
+            </tr>
+
+            <tr>
+                <th>施工照片</th>
+                <td id="site-photos">--</td>
+            </tr>
+
+        </table>
+
+        <p id="site-source">
+            等待工程日誌連動
+        </p>
+
+    </div>
+
+</section>
+<dialog id="pending-dialog" class="summary-dialog" aria-labelledby="pending-dialog-title">
+<div class="cal-head"><h2 id="pending-dialog-title">待審文件追蹤</h2><button type="button" id="pending-close">關閉</button></div>
+<p class="cal-small" id="pending-modal-summary">等待读取資料</p>
+<div class="cal-tools"><label>查詢狀態 <select id="pending-filter"><option value="open">待處理</option><option value="late">送審逾期</option><option value="尚未送審">尚未送審</option><option value="審核中">審核中</option><option value="退回修正">退回修正</option><option value="待核對">待核對</option><option value="已核准">已核准</option><option value="all">全部</option></select></label><label>關鍵字 <input type="search" id="pending-search" placeholder="搜尋明細"></label><a href="pending.html">開啟待審文件 →</a></div>
+<p class="cal-small">僅未填實際送審日期且已超過預計日期列為送審逾期；已核准不列入待審件數。</p>
+<div class="summary-table-wrap"><table class="defect-table"><thead><tr><th scope="col">文件名稱</th><th scope="col">預計送審</th><th scope="col">實際送審</th><th scope="col">核准日期</th><th scope="col">審查狀態</th><th scope="col">原表</th></tr></thead><tbody id="pending-rows"></tbody></table></div>
+</dialog>
+<dialog id="material-dialog" class="summary-dialog" aria-labelledby="material-dialog-title">
+<div class="cal-head"><h2 id="material-dialog-title">材料查驗追蹤</h2><button type="button" id="material-close">關閉</button></div>
+<p class="cal-small" id="material-modal-summary">等待读取資料</p>
+<div class="cal-tools"><label>查詢狀態 <select id="material-filter"><option value="open">待查驗</option><option value="late">查驗逾期</option><option value="soon">近期查驗</option><option value="undated">未排定</option><option value="files">電子檔待留存</option><option value="closed">已辦結</option><option value="all">全部</option></select></label><label>關鍵字 <input type="search" id="material-search" placeholder="搜尋明細"></label><a href="材料管理/meet2.html">開啟材料管理 →</a></div>
+<p class="cal-small">待查驗含未排程、待複查與不合格紀錄；已查驗但電子檔未回傳或未歸檔另列追蹤。</p>
+<div class="summary-table-wrap"><table class="defect-table"><thead><tr><th scope="col">材料及抽查項目</th><th scope="col">位置／部位</th><th scope="col">預計查驗</th><th scope="col">實際查驗</th><th scope="col">查驗狀態／結果</th><th scope="col">電子檔／歸檔</th><th scope="col">原表</th></tr></thead><tbody id="material-rows"></tbody></table></div>
+</dialog>
+<dialog id="meeting-dialog" class="summary-dialog" aria-labelledby="meeting-dialog-title">
+<div class="cal-head"><h2 id="meeting-dialog-title">工務會議排程與紀錄</h2><button type="button" id="meeting-close">關閉</button></div>
+<p class="cal-small" id="meeting-modal-summary">等待读取資料</p>
+<div class="cal-tools"><label>查詢狀態 <select id="meeting-filter"><option value="upcoming">近期排程（90天）</option><option value="month">目前月曆月份已登錄</option><option value="history">全部歷史會議</option><option value="skipped">連假停排（90天）</option></select></label><label>關鍵字 <input type="search" id="meeting-search" placeholder="搜尋明細"></label><a href="meet.html">開啟會議紀錄 →</a><a href="每月報表/MSR.html">開啟月報 →</a></div>
+<p class="cal-small">每週五自動預排；遇國定假日或補假停排且不增加期別。預排不計為已召開，實際紀錄可至月報帶入。</p>
+<div class="summary-table-wrap"><table class="defect-table"><thead><tr><th scope="col">會議日期</th><th scope="col">會議期別／名稱</th><th scope="col">狀態</th><th scope="col">會議內容／說明</th><th scope="col">原表</th></tr></thead><tbody id="meeting-rows"></tbody></table></div>
+</dialog>
+<dialog id="defect-dialog">
+<div class="cal-head"><h2>缺失改善追蹤｜EB02～EB10</h2><button type="button" id="defect-close">關閉</button></div>
+<p id="defect-modal-summary" class="cal-small"></p>
+<div class="cal-tools"><label>查詢狀態 <select id="defect-filter"><option value="open">待追蹤</option><option value="late">改善逾期</option><option value="closed">已結案</option><option value="all">全部</option></select></label><a href="施工抽查/EB01.html#defects">開啟 EB01 統計抽查表 →</a></div>
+<p class="cal-small">件數按抽查表計；同表多個不合格項目不重複算表數。只有缺失備註、未勾選不合格者列待核對，請回原表確認。</p>
+<div style="overflow:auto"><table class="defect-table"><thead><tr><th>工項／編號</th><th>日期／位置</th><th>缺失內容</th><th>改善情形</th><th>改善期限</th><th>狀態</th><th>原表</th></tr></thead><tbody id="defect-rows"></tbody></table></div>
+</dialog>
+<dialog id="cal-day-dialog">
+ <div class="cal-head"><h3 id="cal-day-title">當日事項</h3><button type="button" id="cal-day-close">關閉</button></div>
+ <div id="cal-day-events"></div>
+ <div class="cal-tools" style="margin-top:12px"><button type="button" class="cal-primary" id="cal-day-add">＋ 新增當日工作</button></div>
+</dialog>
+<dialog id="cal-dialog"><form id="cal-form"><h2>新增／編輯行事曆工作</h2>
+ <label>日期 <input type="date" id="cal-date" required></label>
+ <label>工作類別 <select id="cal-type"><option value="custom">自訂工作</option><option value="meeting">工務會議（預排）</option><option value="valuation">預計估驗</option><option value="report">月報截止</option></select></label>
+ <label>名稱 <input id="cal-name" required placeholder="例：第九期估驗計價"></label>
+ <label>備註 <textarea id="cal-note" rows="3"></textarea></label><label><input type="checkbox" id="cal-done"> 已完成</label>
+ <div class="cal-tools"><button type="button" id="cal-delete">刪除</button><button type="button" id="cal-cancel">取消</button><button type="submit" class="cal-primary">儲存</button></div>
+</form></dialog>
+
+<section class="middle-grid">
+
+
+    <!-- 工程進度圖 -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h2>📊 工程進度</h2>
+
+            <a href="gantt.html" class="more">
+                查看甘特圖 →
+            </a>
+
+        </div>
+
+        <div class="chart-row">
+
+            <span>預定進度</span>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     id="planned-bar"></div>
+
+            </div>
+
+            <strong id="planned-value">--%</strong>
+
+        </div>
+
+        <div class="chart-row">
+
+            <span>實際進度</span>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     id="actual-bar"></div>
+
+            </div>
+
+            <strong id="actual-value">--%</strong>
+
+        </div>
+
+        <div class="chart-scale">
+
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+
+        </div>
+
+        <p class="small-text"
+           style="margin-top:20px;">
+
+            資料來源：監造報表
+
+        </p>
+
+    </div>
+
+
+
+
+<!-- 最新工地照片與工程進度並排 -->
+
+
+    <!-- 最新工地照片 -->
+
+    <div class="card" id="latest-photos">
+
+        <div class="card-header">
+
+            <h2>📷 最新工地照片</h2>
+
+            <a href="施工日誌/log_old.html"
+               class="more">
+                查看全部 →
+            </a>
+
+        </div>
+
+        <div id="dashboard-photos"
+             class="photo-grid">
+
+        </div>
+
+        <p id="dashboard-photo-empty"
+           class="empty-photo">
+
+            等待读取工地照片...
+
+        </p>
+
+    </div>
+
+
+</section>
+
+
+
+
+
+<!-- 保留原本的手動工具 -->
+
+<details class="card extra-tools" hidden aria-hidden="true" style="display:none!important">
+
+    <summary>原有手動輸入及照片上傳工具</summary>
+
+    <form action="/submit" method="post">
+
+        <label>
+            施工項目：
+            <input type="text" name="item">
+        </label>
+
+        <label>
+            人數：
+            <input type="number" name="people">
+        </label>
+
+        <button type="submit">送出</button>
+
+    </form>
+
+    <div class="photo-upload">
+
+        <h3>手動上傳照片</h3>
+
+        <input type="file"
+               id="upload"
+               accept="image/*"
+               multiple>
+
+        <div id="gallery" class="gallery"></div>
+
+    </div>
+
+</details>
+
+</main>
+
+<!-- 各原始 HTML 以同網域內嵌頁面載入，保留原始相對路徑與資料儲存。 -->
+<div id="portal-module" hidden>
+    <iframe id="portal-frame" name="supervision-module-frame" title="監造管理功能頁面"></iframe>
+</div>
+
+</div>
+
+
+<!-- =====================================
+     照片放大預覽
+====================================== -->
+
+<dialog id="dashboard-photo-preview">
+
+    <img id="dashboard-preview-image"
+         alt="工地照片預覽">
+
+    <button onclick="this.closest('dialog').close()">
+        關閉照片
+    </button>
+
+</dialog>
+
+
+<!-- =====================================
+     保留既有 JavaScript
+====================================== -->
+
+<script src="script.js"></script>
+
+<script src="快速新增/journal-db.js"></script>
+
+
+<script>
+
+/* =====================================
+   01 共用日期函數
+===================================== */
+
+function localISO() {
+
+    const now = new Date();
+
+    return now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+}
+
+function dateKey(date) {
+
+    const parts = String(date || "").split(/[\\/-]/);
+
+    if (parts.length !== 3) return "";
+
+    let [y, m, d] = parts.map(Number);
+
+    if (!y || !m || !d) return "";
+
+    if (y < 1911) y += 1911;
+
+    return y + "-" +
+        String(m).padStart(2, "0") + "-" +
+        String(d).padStart(2, "0");
+
+}
+
+function setText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+
+        element.textContent = value;
+
+    }
+
+}
+
+
+/* =====================================
+   02 自動日期與竣工倒數
+===================================== */
+
+function updateCalendar() {
+
+    const now = new Date();
+
+    const y = now.getFullYear();
+
+    const m = now.getMonth() + 1;
+
+    const d = now.getDate();
+
+    setText(
+        "current-date",
+        "今天日期：" +
+        (y - 1911) + "/" +
+        String(m).padStart(2, "0") + "/" +
+        String(d).padStart(2, "0")
+    );
+
+    const end = Date.UTC(2028, 7, 16);
+
+    const today = Date.UTC(y, m - 1, d);
+
+    const remaining = Math.round(
+        (end - today) / 86400000
+    );
+
+    setText(
+        "countdown-days",
+        remaining >= 0
+            ? "距離竣工日期：還剩 " + remaining + " 天"
+            : "超過預定竣工日期：" + Math.abs(remaining) + " 天"
+    );
+
+}
+
+
+/* =====================================
+   03 監造報表進度自動連動
+===================================== */
+
+function getProgress(value) {
+
+    const text = String(value ?? "")
+        .replace(/[%％]/g, "")
+        .trim();
+
+    if (text === "") return NaN;
+
+    return Number(text);
+
+}
+
+function renderProgressBars(p, a) {
+
+    document.getElementById("metric-bar")
+        .style.width = (a ?? 0) + "%";
+
+    document.getElementById("planned-bar")
+        .style.width = (p ?? 0) + "%";
+
+    document.getElementById("actual-bar")
+        .style.width = (a ?? 0) + "%";
+
+    setText(
+        "planned-value",
+        p === null ? "--%" : p.toFixed(3) + "%"
+    );
+
+    setText(
+        "actual-value",
+        a === null ? "--%" : a.toFixed(3) + "%"
+    );
+
+}
+
+function resetProgress(message) {
+
+    setText("actual-progress", "工程實際進度：--%");
+
+    setText("project-progress", "工程預定進度：--%");
+
+    setText("progress-difference", "");
+
+    setText("progress-source", message);
+
+    setText("notice-progress", message);
+
+    renderProgressBars(null, null);
+
+}
+
+function updateProjectProgress() {
+
+    try {
+
+        const reports = JSON.parse(
+
+            localStorage.getItem(
+                "shin-yu-dsu-reports-v1"
+            ) || "[]"
+
+        );
+
+        const validReports = reports.filter(r => {
+
+            const p = getProgress(
+                r.fields?.plannedProgress
+            );
+
+            const a = getProgress(
+                r.fields?.actualProgress
+            );
+
+            return typeof r.date === "string" &&
+                r.date <= localISO() &&
+                p >= 0 && p <= 100 &&
+                a >= 0 && a <= 100;
+
+        });
+
+        validReports.sort(
+
+            (a, b) => b.date.localeCompare(a.date)
+
+        );
+
+        if (!validReports.length) {
+
+            resetProgress("尚未讀取到監造報表");
+
+            return;
+
+        }
+
+        const latest = validReports[0];
+
+        const p = getProgress(
+            latest.fields.plannedProgress
+        );
+
+        const a = getProgress(
+            latest.fields.actualProgress
+        );
+
+        setText(
+            "project-progress",
+            "工程預定進度：" + p.toFixed(3) + "%"
+        );
+
+        setText(
+            "actual-progress",
+            "工程實際進度：" + a.toFixed(3) + "%"
+        );
+
+        renderProgressBars(p, a);
+
+        const diff = a - p;
+
+        const difference = document.getElementById(
+            "progress-difference"
+        );
+
+        difference.style.fontWeight = "bold";
+
+        if (diff >= 0.0005) {
+
+            difference.textContent =
+                "超前：" + diff.toFixed(3) + " 個百分點";
+
+            difference.style.color = "#2f855a";
+
+        } else if (diff <= -0.0005) {
+
+            difference.textContent =
+                "落後：" + Math.abs(diff).toFixed(3) +
+                " 個百分點";
+
+            difference.style.color = "#c53030";
+
+        } else {
+
+            difference.textContent = "符合預定進度";
+
+            difference.style.color = "#2f855a";
+
+        }
+
+        const [y, m, d] = latest.date.split("-");
+
+        const source =
+            (Number(y) - 1911) + "/" + m + "/" + d +
+            " 監造報表" +
+            (latest.confirmed ? "（已確認）" : "（草稿）");
+
+        setText(
+            "progress-source",
+            "資料來源：" + source
+        );
+
+        setText("notice-progress", source);
+
+    } catch (error) {
+
+        resetProgress("監造報表讀取失敗");
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* =====================================
+   04 讀取工程日誌資料庫
+===================================== */
+
+async function readJournalRecords() {
+
+    const db = await new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+
+            "supervision-journal-v1"
+
+        );
+
+        request.onupgradeneeded = () => {
+
+            request.transaction.abort();
+
+        };
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+    try {
+
+        return await new Promise((resolve, reject) => {
+
+            const transaction = db.transaction(
+                "logs", "readonly"
+            );
+
+            const request = transaction
+                .objectStore("logs")
+                .getAll();
+
+            request.onsuccess = () => {
+
+                resolve(request.result);
+
+            };
+
+            request.onerror = () => {
+
+                reject(request.error);
+
+            };
+
+        });
+
+    } finally {
+
+        db.close();
+
+    }
+
+}
+
+
+/* =====================================
+   05 今日工地狀況
+===================================== */
+
+function resetSiteStatus(message) {
+
+    const ids = [
+
+        "site-date",
+        "site-workers",
+        "site-item",
+        "site-location",
+        "site-note",
+        "site-photos"
+
+    ];
+
+    ids.forEach(id => setText(id, "--"));
+
+    setText("site-status-title", "今日工地狀況");
+
+    setText("site-source", message);
+
+    setText("notice-journal", message);
+
+}
+
+async function updateSiteStatus() {
+
+    try {
+
+        let records = await readJournalRecords();
+
+        const today = localISO();
+
+        records = records.filter(r =>
+
+            dateKey(r.date) &&
+            dateKey(r.date) <= today
+
+        );
+
+        records.sort((a, b) => {
+
+            return dateKey(b.date)
+                .localeCompare(dateKey(a.date));
+
+        });
+
+        if (!records.length) {
+
+            resetSiteStatus("尚無工程日誌紀錄");
+
+            renderLatestPhotos([]);
+
+            return;
+
+        }
+
+        const latestDate = dateKey(records[0].date);
+
+        const dailyRecords = records.filter(r =>
+
+            dateKey(r.date) === latestDate
+
+        );
+
+        const [y, m, d] = latestDate.split("-");
+
+        const displayDate =
+            (Number(y) - 1911) + "/" + m + "/" + d;
+
+        setText(
+
+            "site-status-title",
+
+            latestDate === today
+                ? "今日工地狀況"
+                : "最新工地狀況"
+
+        );
+
+        setText("site-date", displayDate);
+
+
+        // 工地人數：避免重複加總
+
+        const workerValues = [
+
+            ...new Set(
+
+                dailyRecords
+                    .map(r => r.workers)
+                    .filter(v =>
+                        v !== null &&
+                        v !== undefined &&
+                        String(v).trim() !== ""
+                    )
+                    .map(Number)
+                    .filter(v =>
+                        Number.isInteger(v) && v >= 0
+                    )
+
+            )
+
+        ];
+
+        setText(
+
+            "site-workers",
+
+            workerValues.length === 1
+                ? workerValues[0] + " 人"
+                : workerValues.length > 1
+                    ? "人數不一致，請核對"
+                    : "尚未統計"
+
+        );
+
+
+        // 施工項目
+
+        setText(
+
+            "site-item",
+
+            dailyRecords
+                .map(r => r.item)
+                .filter(Boolean)
+                .join("、") || "--"
+
+        );
+
+
+        // 施工位置
+
+        setText(
+
+            "site-location",
+
+            [...new Set(
+
+                dailyRecords
+                    .map(r => r.location)
+                    .filter(Boolean)
+
+            )].join("、") || "--"
+
+        );
+
+
+        // 施工說明
+
+        setText(
+
+            "site-note",
+
+            dailyRecords
+                .map(r => r.note)
+                .filter(Boolean)
+                .join("\\n") || "--"
+
+        );
+
+
+        // 照片數量
+
+        const photoCount = dailyRecords.reduce(
+
+            (total, r) => total +
+                (Array.isArray(r.photos) ? r.photos.length : 0),
+
+            0
+
+        );
+
+        setText(
+
+            "site-photos",
+
+            photoCount + " 張"
+
+        );
+
+        setText(
+
+            "site-source",
+
+            "資料來源：工程日誌｜共 " +
+            dailyRecords.length + " 筆紀錄"
+
+        );
+
+        setText(
+
+            "notice-journal",
+
+            displayDate + "｜" +
+            dailyRecords.length + " 筆施工紀錄"
+
+        );
+
+        renderLatestPhotos(records);
+
+    } catch (error) {
+
+        resetSiteStatus("工程日誌讀取失敗");
+
+        renderLatestPhotos([]);
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* =====================================
+   06 最新工地照片
+===================================== */
+
+function getPhotoSource(photo) {
+
+    const source =
+        typeof photo === "string"
+            ? photo
+            : photo?.src || photo?.dataUrl || "";
+
+const valid = new RegExp("^data:image/(jpeg|png|webp|gif|avif);base64,", "i");
+
+    return valid.test(source) ? source : "";
+
+}
+
+function renderLatestPhotos(records) {
+
+    const gallery = document.getElementById(
+        "dashboard-photos"
+    );
+
+    const empty = document.getElementById(
+        "dashboard-photo-empty"
+    );
+
+    gallery.replaceChildren();
+
+    const photos = [];
+
+    for (const record of records) {
+
+        const list = Array.isArray(record.photos)
+            ? record.photos
+            : [];
+
+        for (const photo of list) {
+
+            const source = getPhotoSource(photo);
+
+            if (source) {
+
+                photos.push({
+
+                    src: source,
+                    date: record.date,
+                    item: record.item
+
+                });
+
+            }
+
+            if (photos.length >= 6) break;
+
+        }
+
+        if (photos.length >= 6) break;
+
+    }
+
+    if (!photos.length) {
+
+        empty.hidden = false;
+
+        empty.textContent = "尚無快速新增的施工照片";
+
+        return;
+
+    }
+
+    empty.hidden = true;
+
+    photos.forEach(photo => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "photo-card";
+
+        const img = document.createElement("img");
+
+        img.src = photo.src;
+
+        img.alt = photo.item || "工地照片";
+
+        img.loading = "lazy";
+
+        const title = document.createElement("strong");
+
+        title.textContent = photo.item || "施工照片";
+
+        const date = document.createElement("small");
+
+        date.textContent = photo.date || "";
+
+        button.append(img, title, date);
+
+        button.onclick = () => {
+
+            document.getElementById(
+                "dashboard-preview-image"
+            ).src = photo.src;
+
+            document.getElementById(
+                "dashboard-photo-preview"
+            ).showModal();
+
+        };
+
+        gallery.appendChild(button);
+
+    });
+
+}
+
+
+/* =====================================
+   07 自動更新首頁
+===================================== */
+
+function refreshDashboard() {
+
+    updateCalendar();
+
+    updateProjectProgress();
+
+    updateSiteStatus();
+
+}
+
+window.addEventListener(
+    "load",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "focus",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "pageshow",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "storage",
+    updateProjectProgress
+);
+
+document.addEventListener(
+    "close",
+    updateSiteStatus,
+    true
+);
+
+</script>
+
+<script>
+
+function updateProgressChart() {
+
+    const card = document
+        .getElementById("actual-value")
+        .closest(".card");
+
+    // 建立折線圖區域
+    let chartArea = document.getElementById("progress-chart-area");
+
+    if (!chartArea) {
+
+        chartArea = document.createElement("div");
+
+        chartArea.id = "progress-chart-area";
+
+        chartArea.style.cssText = `
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e7ed;
+        `;
+
+        chartArea.innerHTML = `
+            <h3 style="font-size:15px; margin-bottom:12px;">
+                工程進度歷史趨勢
+            </h3>
+
+            <div style="display:flex; gap:16px; font-size:12px;">
+                <span style="color:#347fd6;">● 預定進度</span>
+                <span style="color:#239b69;">● 實際進度</span>
+            </div>
+
+            <canvas id="progress-chart"
+                    style="display:block; width:100%; height:200px;">
+            </canvas>
+
+            <p id="chart-description"
+               style="font-size:11px; color:#718096;">
+            </p>
+        `;
+
+        card.appendChild(chartArea);
+
+    }
+
+    const canvas = document.getElementById("progress-chart");
+
+    const description = document.getElementById("chart-description");
+
+    try {
+
+        // 讀取監造報表
+        const reports = JSON.parse(
+
+            localStorage.getItem(
+                "shin-yu-dsu-reports-v1"
+            ) || "[]"
+
+        );
+
+        const records = reports.map(r => ({
+
+            date: r.date,
+
+            planned: getProgress(r.fields?.plannedProgress),
+
+            actual: getProgress(r.fields?.actualProgress),
+
+            confirmed: r.confirmed
+
+        })).filter(r =>
+
+            r.date &&
+            r.date <= localISO() &&
+            r.planned >= 0 && r.planned <= 100 &&
+            r.actual >= 0 && r.actual <= 100
+
+        ).sort((a, b) =>
+
+            a.date.localeCompare(b.date)
+
+        ).slice(-30);
+
+
+        if (!records.length) {
+
+            canvas.style.display = "none";
+
+            description.textContent =
+                "尚無完整工程進度紀錄";
+
+            return;
+
+        }
+
+        canvas.style.display = "block";
+
+
+        // 設定畫布解析度
+
+        const width = canvas.clientWidth;
+
+        const height = 200;
+
+        if (width < 120) return;
+
+        const ratio = window.devicePixelRatio || 1;
+
+        canvas.width = width * ratio;
+
+        canvas.height = height * ratio;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.scale(ratio, ratio);
+
+        ctx.clearRect(0, 0, width, height);
+
+
+        // 圖表邊界
+
+        const left = 55;
+
+        const right = 22;
+
+        const top = 20;
+
+        const bottom = 35;
+
+        const chartWidth = width - left - right;
+
+        const chartHeight = height - top - bottom;
+
+
+        // 自動計算縱軸範圍
+
+        const values = records.flatMap(r => [
+
+            r.planned,
+
+            r.actual
+
+        ]);
+
+        const min = Math.max(0, Math.min(...values) - 0.05);
+
+        const max = Math.min(100, Math.max(...values) + 0.05);
+
+        function x(i) {
+
+            if (records.length === 1) {
+
+                return left + chartWidth / 2;
+
+            }
+
+            return left +
+
+                i * chartWidth / (records.length - 1);
+
+        }
+
+        function y(value) {
+
+            return top +
+
+                (max - value) / (max - min) * chartHeight;
+
+        }
+
+
+        // 水平格線
+
+        ctx.font = "11px Microsoft JhengHei";
+
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+
+            const value = min + (max - min) * i / 4;
+
+            const py = y(value);
+
+            ctx.strokeStyle = "#e2e8f0";
+
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+
+            ctx.moveTo(left, py);
+
+            ctx.lineTo(width - right, py);
+
+            ctx.stroke();
+
+            ctx.fillStyle = "#718096";
+
+            ctx.fillText(
+
+                value.toFixed(2) + "%",
+
+                left - 7,
+
+                py + 4
+
+            );
+
+        }
+
+
+        // 日期標示
+
+        ctx.textAlign = "center";
+
+        const interval = Math.max(
+
+            1,
+
+            Math.ceil(records.length / 5)
+
+        );
+
+        records.forEach((r, i) => {
+
+            if (i % interval === 0 || i === records.length - 1) {
+
+                ctx.fillStyle = "#718096";
+
+                ctx.fillText(
+
+                    r.date.slice(5).replace("-", "/"),
+
+                    x(i),
+
+                    height - 10
+
+                );
+
+            }
+
+        });
+
+
+        // 繪製折線
+
+        function drawLine(key, color) {
+
+            ctx.beginPath();
+
+            ctx.strokeStyle = color;
+
+            ctx.lineWidth = 2.5;
+
+            records.forEach((r, i) => {
+
+                if (i === 0) {
+
+                    ctx.moveTo(x(i), y(r[key]));
+
+                } else {
+
+                    ctx.lineTo(x(i), y(r[key]));
+
+                }
+
+            });
+
+            ctx.stroke();
+
+
+            // 折線上的圓點
+
+            records.forEach((r, i) => {
+
+                ctx.beginPath();
+
+                ctx.arc(x(i), y(r[key]), 3.5, 0, Math.PI * 2);
+
+                ctx.fillStyle = color;
+
+                ctx.fill();
+
+            });
+
+        }
+
+        drawLine("planned", "#347fd6");
+
+        drawLine("actual", "#239b69");
+
+
+        // 資料來源說明
+
+        const drafts = records.filter(r => !r.confirmed).length;
+
+        description.textContent =
+
+            "監造報表｜最近 " + records.length +
+
+            " 筆紀錄｜縱軸依資料縮放" +
+
+            (drafts ? "｜含 " + drafts + " 筆草稿" : "");
+
+    } catch (error) {
+
+        canvas.style.display = "none";
+
+        description.textContent = "進度圖表讀取失敗";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// 自動更新折線圖
+
+window.addEventListener("load", updateProgressChart);
+
+window.addEventListener("focus", updateProgressChart);
+
+window.addEventListener("resize", updateProgressChart);
+
+window.addEventListener("storage", updateProgressChart);
+
+</script>
+
+<script src="快速新增/meeting-db.js"></script>
+
+<script>
+
+/* =================================
+   待審文件自動資料串接
+================================= */
+
+function updatePendingCount() {
+
+    const count = document.getElementById("pending-count");
+
+    const source = document.getElementById("pending-source");
+
+    try {
+
+        const raw = localStorage.getItem("pending_records_v1");
+
+        if (raw === null) {
+
+            count.textContent = "—";
+
+            source.textContent = "請先開啟待審文件初始化";
+
+            return;
+        }
+
+        const records = JSON.parse(raw);
+
+        const statuses = [
+            "尚未送審",
+            "審核中",
+            "退回修正",
+            "待核對",
+            "已核准"
+        ];
+
+        if (
+            !Array.isArray(records) ||
+            records.some(r => !r || !statuses.includes(r.status))
+        ) {
+            throw new Error("資料格式錯誤");
+        }
+
+        const pending = records.filter(r =>
+            r.status !== "已核准"
+        ).length;
+
+        count.textContent = pending + " 件";
+
+        source.textContent = "自動統計｜含未送審及待核對";
+
+    } catch (error) {
+
+        count.textContent = "—";
+
+        source.textContent = "待審資料讀取失敗";
+
+        console.error(error);
+    }
+}
+
+/* 首次開啟首頁 */
+
+updatePendingCount();
+
+/* 返回首頁時自動更新 */
+
+window.addEventListener(
+    "focus",
+    updatePendingCount
+);
+
+window.addEventListener(
+    "pageshow",
+    updatePendingCount
+);
+
+/* 偵測其他分頁資料變更 */
+
+window.addEventListener("storage", e => {
+
+    if (
+        e.key === "pending_records_v1" ||
+        e.key === null
+    ) {
+
+        updatePendingCount();
+    }
+});
+
+</script>
+
+<script>
+function updateMaterialInspection(){
+    const count=document.getElementById("material-count");
+    const source=document.getElementById("material-source");
+    const reminders=document.getElementById("material-reminders");
+    const fileNotice=document.getElementById("material-file-notice");
+    try{
+        const raw=localStorage.getItem("material_inspection_records_v1");
+        if(raw===null){
+            count.textContent="—";
+            source.textContent="請先開啟材料管理";
+            reminders.textContent="材料管理尚未初始化";
+            fileNotice.textContent="";
+            return;
+        }
+        const records=JSON.parse(raw);
+        const statuses=["待排程","待查驗","待複查","待核對","已查驗","原紀錄已辦結"];
+        if(!Array.isArray(records)||records.some(r=>!r||!statuses.includes(r.status)||typeof r.planned!=="string"||typeof r.item!=="string"))throw Error("資料格式錯誤");
+        const rawDays=Number(localStorage.getItem("material_reminder_days_v1"));
+        const limit=Number.isInteger(rawDays)&&rawDays>=1&&rawDays<=60?rawDays:7;
+        const now=new Date();
+        const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+        const diff=r=>(Date.parse(r.planned+"T00:00:00Z")-today)/86400000;
+        const open=r=>!["已查驗","原紀錄已辦結"].includes(r.status)||r.result==="不合格";
+        const pending=records.filter(open);
+        const due=pending.filter(r=>r.planned&&Number.isFinite(diff(r))&&diff(r)<=limit).sort((a,b)=>diff(a)-diff(b));
+        const late=due.filter(r=>diff(r)<0).length;
+        const blank=pending.filter(r=>!r.planned).length;
+        const files=records.filter(r=>!open(r)&&(r.returned!=="已回傳"||r.archived!=="已歸檔"));
+        count.textContent=pending.length+" 件";
+        source.textContent="逾期 "+late+"｜近期 "+(due.length-late)+"｜未排定 "+blank;
+        reminders.replaceChildren();
+        if(!due.length)reminders.textContent="目前無 "+limit+" 日內或逾期查驗";
+        due.slice(0,6).forEach(r=>{
+            const line=document.createElement("p");
+            const d=diff(r);
+            const roc=(Number(r.planned.slice(0,4))-1911)+"/"+r.planned.slice(5,7)+"/"+r.planned.slice(8,10);
+            line.textContent=(r.category||"")+" "+(r.location||"")+"｜"+r.item+"｜"+roc+"｜"+(d<0?"逾期 "+(-d)+" 天":d===0?"今日查驗":"剩餘 "+d+" 天");
+            line.style.color=d<=0?"#b85252":"#98691d";
+            reminders.appendChild(line);
+        });
+        if(due.length>6){
+            const line=document.createElement("p");
+            line.textContent="另有 "+(due.length-6)+" 件，請至材料管理查看";
+            reminders.appendChild(line);
+        }
+        fileNotice.textContent="已查驗電子檔待留存："+files.length+" 件｜未排定："+blank+" 件";
+    }catch(error){
+        count.textContent="—";source.textContent="材料資料讀取失敗";
+        reminders.textContent="無法讀取材料查驗紀錄";fileNotice.textContent="";
+        console.error(error);
+    }
+}
+updateMaterialInspection();
+window.addEventListener("focus",updateMaterialInspection);
+window.addEventListener("pageshow",updateMaterialInspection);
+window.addEventListener("storage",e=>{
+    if(e.key==="material_inspection_records_v1"||e.key==="material_reminder_days_v1"||e.key===null)updateMaterialInspection();
+});
+setInterval(()=>{if(!document.hidden)updateMaterialInspection();},60000);
+
+</script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const PLAN="supervision_calendar_plans_v1", SETTINGS="supervision_calendar_settings_v1";
+const typeNames={defect:"缺失改善",holiday:"國定假日",inspection:"施工抽查",material:"材料查驗",pending:"待審文件",meeting:"工務會議",report:"每月月報",valuation:"估驗計價",custom:"自訂工作"};
+const colors={defect:"#b85252",holiday:"#b85252",inspection:"#3e7aa9",material:"#26795f",pending:"#6b8294",meeting:"#7e65b1",report:"#168c99",valuation:"#a97928",custom:"#607a98"};
+const modules={EB02:"職業安全衛生",EB03:"開挖作業",EB04:"安全支撐作業",EB05:"安全觀測",EB06:"接地工程",EB07:"鋼筋抽查",EB08:"基礎版工程",EB09:"模板抽查",EB10:"混凝土工程"};
+const historicalMeetings=[{"number": "76", "title": "115/12/11 第76次工務會議", "date": "2026-12-11"}, {"number": "75", "title": "115/12/4 第75次工務會議", "date": "2026-12-04"}, {"number": "74", "title": "115/11/27 第74次工務會議", "date": "2026-11-27"}, {"number": "73", "title": "115/11/20 第73次工務會議", "date": "2026-11-20"}, {"number": "72", "title": "115/11/13 第72次工務會議", "date": "2026-11-13"}, {"number": "71", "title": "115/11/06 第71次工務會議", "date": "2026-11-06"}, {"number": "70", "title": "115/10/30 第70次工務會議", "date": "2026-10-30"}, {"number": "69", "title": "115/10/16 第69次工務會議", "date": "2026-10-16"}, {"number": "68", "title": "115/10/02 第68次工務會議", "date": "2026-10-02"}, {"number": "67", "title": "115/09/18 第67次工程施工協調", "date": "2026-09-18"}, {"number": "66", "title": "115/09/11 第66次工程施工協調", "date": "2026-09-11"}, {"number": "65", "title": "115/09/04 第65次工程施工協調", "date": "2026-09-04"}, {"number": "64", "title": "115/09/04 第64次工程施工協調", "date": "2026-09-04"}];
+const historicalValuations=[{"no": 1, "date": "2024-04-08", "status": "原始請款紀錄"}, {"no": 2, "date": "2025-09-04", "status": "原始請款紀錄"}, {"no": 3, "date": "2025-10-31", "status": "原始請款紀錄"}, {"no": 4, "date": "2026-01-05", "status": "原始請款紀錄"}, {"no": 5, "date": "2026-06-24", "status": "原始請款紀錄"}, {"no": 6, "date": "2026-08-05", "status": "原始請款紀錄"}, {"no": 7, "date": "2026-08-27", "status": "原始請款紀錄"}, {"no": 8, "date": "2026-10-29", "status": "原始請款紀錄"}];
+const holidays={
+ "2026-01-01":"開國紀念日","2026-02-15":"除夕前一日","2026-02-16":"除夕","2026-02-17":"春節初一","2026-02-18":"春節初二","2026-02-19":"春節初三","2026-02-20":"除夕前一日補假","2026-02-27":"和平紀念日補假","2026-02-28":"和平紀念日","2026-04-03":"兒童節補假","2026-04-04":"兒童節","2026-04-05":"清明節","2026-04-06":"清明節補假","2026-05-01":"勞動節","2026-06-19":"端午節","2026-09-25":"中秋節","2026-09-28":"教師節","2026-10-09":"國慶日補假","2026-10-10":"國慶日","2026-10-25":"臺灣光復暨金門古寧頭大捷紀念日","2026-10-26":"光復紀念日補假","2026-12-25":"行憲紀念日",
+ "2027-01-01":"開國紀念日","2027-02-04":"除夕前一日","2027-02-05":"除夕","2027-02-06":"春節初一","2027-02-07":"春節初二","2027-02-08":"春節初三","2027-02-09":"春節補假","2027-02-10":"春節補假","2027-02-28":"和平紀念日","2027-03-01":"和平紀念日補假","2027-04-04":"兒童節","2027-04-05":"清明節","2027-04-06":"兒童節補假","2027-04-30":"勞動節補假","2027-05-01":"勞動節","2027-06-09":"端午節","2027-09-15":"中秋節","2027-09-28":"教師節","2027-10-10":"國慶日","2027-10-11":"國慶日補假","2027-10-25":"臺灣光復暨金門古寧頭大捷紀念日","2027-12-24":"行憲紀念日補假","2027-12-25":"行憲紀念日","2027-12-31":"117年開國紀念日補假"
+};
+const pad=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>y+"-"+pad(m)+"-"+pad(d);
+const today=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth()+1,d.getDate());};
+function normalize(v){const a=String(v??"").trim().match(/^(\d{2,4})[-/](\d{1,2})[-/](\d{1,2})$/);if(!a)return "";let y=+a[1],m=+a[2],d=+a[3];if(y<1911)y+=1911;const date=iso(y,m,d),t=new Date(date+"T00:00:00Z");return !isNaN(t)&&t.toISOString().slice(0,10)===date?date:"";}
+const roc=d=>d?(+d.slice(0,4)-1911)+"/"+d.slice(5,7)+"/"+d.slice(8):"—";
+const dayDiff=(a,b)=>Math.round((Date.parse(a+"T00:00:00Z")-Date.parse(b+"T00:00:00Z"))/86400000);
+const addDays=(s,n)=>new Date(Date.parse(s+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
+let selected=today(),year=+selected.slice(0,4),month=+selected.slice(5,7),events=[],plans=[],settings={},busy=false,edit=null,planReadError=false;
+let missing=[],errors=[],undated=0,filesWaiting=0,pendingRows=[],materialRows=[];
+function element(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
+function getList(key,quiet=false){try{const raw=localStorage.getItem(key);if(raw===null){if(!quiet)missing.push(key);return [];}const v=JSON.parse(raw);if(!Array.isArray(v))throw Error("非陣列");return v;}catch(e){errors.push(key);console.error(e);return [];}}
+function readPlans(){const raw=localStorage.getItem(PLAN);const p=raw===null?[]:JSON.parse(raw);if(!Array.isArray(p)||p.some(r=>!r||typeof r.id!=="string"||!["custom","meeting","valuation","report"].includes(r.type)||!normalize(r.date)||typeof r.title!=="string"))throw Error("行事曆格式錯誤");return p;}
+function fridayOnOrAfter(date){return addDays(date,(5-new Date(date+"T00:00:00Z").getUTCDay()+7)%7);}
+function isFriday(date){return new Date(date+"T00:00:00Z").getUTCDay()===5;}
+function weeklySlot(date){return settings.weekly&&date>=settings.start&&isFriday(date)&&!holidays[date];}
+function readSettings(){try{const s=JSON.parse(localStorage.getItem(SETTINGS)||"{}");return {weekly:s.weekly!==false,start:fridayOnOrAfter(normalize(s.start)||"2026-12-25"),monthly:s.monthly!==false};}catch(e){errors.push("提醒設定");return {weekly:false,start:"2026-12-25",monthly:false};}}
+async function readDB(name,store){
+ if(!window.indexedDB)throw Error("IndexedDB 不支援");
+ if(typeof indexedDB.databases==="function"){const dbs=await indexedDB.databases();if(!dbs.some(d=>d.name===name))return null;}
+ return new Promise((resolve,reject)=>{const req=indexedDB.open(name);let absent=false;req.onupgradeneeded=()=>{absent=true;req.transaction.abort()};req.onerror=()=>absent?resolve(null):reject(req.error);req.onblocked=()=>reject(Error("資料庫鎖定"));req.onsuccess=()=>{const db=req.result;try{if(!db.objectStoreNames.contains(store))throw Error("找不到資料表");const tx=db.transaction(store,"readonly"),q=tx.objectStore(store).getAll();q.onsuccess=()=>{db.close();resolve(q.result)};q.onerror=()=>{db.close();reject(q.error)};tx.onabort=()=>{db.close();reject(tx.error||Error("中止"))};}catch(e){db.close();reject(e);}}});
+}
+function push(date,type,title,detail="",url="",pending=false,extra={}){date=normalize(date);if(date)events.push({date,type,title,detail,url,pending,...extra});}
+const defectStandards=["地表沉陷點", "建物沉陷點", "建物傾斜計", "電子式水位觀測井", "壁體外傾度管", "壁體內傾度管", "鋼筋計", "支撐應變計（第一層）", "支撐應變計（第二層）", "中間柱隆起點", "現場環境整理"];
+const templateNames={"1.1": "施工前現場人員及協力廠商是否檢討圖面？", "1.2": "協力廠商是否就圖面及施工方式提出說明？", "1.3": "基準點是否正確？", "2.1": "是否依放樣圖位置施工？", "3.1": "垂直度是否正確？", "3.2": "施工是否留設清潔孔？", "4.1": "梁預拱量是否正確？", "5.1": "版面是否調整水平？", "5.2": "模板接縫及平整度是否符合？", "5.3": "鋼管支撐間距是否符合圖說？"};
+let defectRows=[],defectSources=0,defectSourceErrors=0;
+const tidy=v=>String(v??"").trim();
+function realNote(v){const t=tidy(v);return t&&!/^(無|無缺失|無缺失事項|無異常|無需改善|不適用|n\/?a|none|[-—－]+)[。！？\s]*$/i.test(t)?t:"";}
+function defectRecord(code,r){
+ const f=code==="EB09"?r?.fields:r;if(!f)return null;
+ let items=code==="EB09"?r.checks:Array.isArray(r.items)?r.items:Object.values(r.items||{}).flat();
+ if(!Array.isArray(items))items=[];
+ const failures=items.filter(i=>["×","待改"].includes(i?.result));
+ const review=tidy(code==="EB09"?f.reviewStatus:f.reviewResult);
+ const defect=realNote(f.defect);
+ const improvement=realNote(f.improvement);
+ const explicitPending=["待改善","待複查","未改善","未改善完成","未完成改善","未改善完成，填具缺失改善追蹤表","未完成，列入不合格品追蹤"].includes(review);
+ // 模板表沒有獨立缺失事項欄；僅在改善文字或明確未改善狀態存在時列待核對。
+ const noteOnly=!failures.length&&(!!defect||explicitPending||(code==="EB09"&&!!improvement&&review!=="無缺失"));
+ if(!failures.length&&!noteOnly)return null;
+ let closed=["已改善","已改善完成","已完成改善","已立即完成改善","複查合格"].includes(review);
+ if(["EB02","EB08"].includes(code))closed=closed&&!!tidy(f.reviewDate)&&!!tidy(f.reviewPerson)&&!!tidy(f.improvement);
+ const details=failures.map((i,n)=>{
+  const label=tidy(i.name)||(code==="EB05"?defectStandards[i.standardId]:code==="EB09"?templateNames[i.id]:null)||tidy(i.standard)||"抽查項目 "+(n+1);
+  const actual=tidy(i.actual||i.note||i.value);
+  return label+(actual?"："+actual:"");
+ });
+ const deadline=normalize(f.deadline),date=normalize(f.date);
+ return {code,number:tidy(f.number)||"未填編號",date,location:tidy(f.location||f.floor||f.layer)||"未填位置",deadline,review,closed:!!closed,noteOnly:!!noteOnly,items:failures.length,details,defect,improvement,tracking:tidy(f.defectNumber),reviewDate:normalize(f.reviewDate)};
+}
+function defectStatus(r){
+ if(r.closed)return "已結案";
+ if(r.deadline&&r.deadline<today())return "改善逾期";
+ if(r.noteOnly)return "缺失備註待核對";
+ if(["已改善","已改善完成","已完成改善","已立即完成改善","複查合格"].includes(r.review))return "結案資料未完整";
+ if(r.review&&r.review!=="無缺失")return r.review;
+ return "待改善";
+}
+function reminderItem(parent,title,url,detail,state,kind){
+ const item=element("div",undefined,"notice-item"+(kind?" is-"+kind:"")),a=element("a",title);a.href=url;item.appendChild(a);
+ if(state)item.appendChild(element("p",state,"notice-state"));
+ if(detail)item.appendChild(element("p",detail));
+ parent.appendChild(item);
+}
+function renderPending(){
+ const target=$("pending-reminder-list");target.replaceChildren();
+ if(errors.includes("pending_records_v1")){$("pending-notice").textContent="待審資料讀取異常，請到原表核對";return;}
+ if(missing.includes("pending_records_v1")){$("pending-notice").textContent="請先開啟待審文件初始化";return;}
+ const list=pendingRows.filter(r=>r.status!=="已核准").map(r=>({...r,planned:normalize(r.due),sent:normalize(r.date)}));
+ const dueAttention=r=>r.planned&&!r.sent;
+ list.sort((a,b)=>(dueAttention(a)?a.planned:"9999").localeCompare(dueAttention(b)?b.planned:"9999")||String(a.name||"").localeCompare(String(b.name||"")));
+ const late=list.filter(r=>dueAttention(r)&&r.planned<today()).length;
+ $("pending-notice").textContent="待處理 "+list.length+" 件｜送審逾期 "+late+" 件";
+ for(const r of list){
+  const overdue=dueAttention(r)&&r.planned<today(),soon=dueAttention(r)&&dayDiff(r.planned,today())>=0&&dayDiff(r.planned,today())<=7;
+  const dateInfo=[r.planned?"預計送審 "+roc(r.planned):(!r.sent?"尚未安排送審日期":""),r.sent?"實際送審 "+roc(r.sent):""].filter(Boolean).join("｜");
+  reminderItem(target,tidy(r.name)||"未填文件名稱","pending.html",dateInfo,[r.status,overdue?"逾期 "+dayDiff(today(),r.planned)+" 天":soon?"7日內到期":""].filter(Boolean).join("｜"),overdue?"late":soon?"due":"");
+ }
+}
+function renderDefects(){
+ const open=defectRows.filter(r=>!r.closed),confirmed=open.filter(r=>!r.noteOnly),verify=open.filter(r=>r.noteOnly),closed=defectRows.filter(r=>r.closed);
+ const totalItems=confirmed.reduce((n,r)=>n+r.items,0),late=open.filter(r=>r.deadline&&r.deadline<today()).length;
+ $("defect-count").textContent=defectSources?open.length+" 件":"—";
+ $("defect-source").textContent="不合格 "+totalItems+" 項｜待核對 "+verify.length+" 件"+(defectSources<9?"｜已讀 "+defectSources+"/9":"")+(defectSourceErrors?"｜部分讀取失敗":"");
+ $("defect-notice").textContent=defectSources?"待追蹤 "+open.length+" 件｜逾期 "+late+" 件｜已結案 "+closed.length+" 件":"尚未讀取到施工抽查資料";
+ $("defect-modal-summary").textContent="待追蹤 "+open.length+" 件（不合格 "+totalItems+" 項、待核對 "+verify.length+" 件）｜已結案 "+closed.length+" 件｜已讀取 "+defectSources+"/9 工項";
+ const list=$("defect-reminder-list");list.replaceChildren();
+ for(const r of [...open].sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")||b.date.localeCompare(a.date))){
+  const overdue=r.deadline&&r.deadline<today(),soon=r.deadline&&dayDiff(r.deadline,today())>=0&&dayDiff(r.deadline,today())<=7;
+  const detail=[r.number,roc(r.date),r.location,...new Set([r.defect,...r.details].filter(Boolean)),r.improvement?"改善情形："+r.improvement:""].join("｜");
+  const state=[defectStatus(r),r.deadline?"期限 "+roc(r.deadline):"未填改善期限",overdue?"逾期 "+dayDiff(today(),r.deadline)+" 天":soon?"7日內到期":""].filter(Boolean).join("｜");
+  reminderItem(list,r.code+" "+modules[r.code],"施工抽查/"+r.code+".html",detail,state,overdue?"late":soon?"due":"");
+ }
+ const filter=$("defect-filter").value,rows=defectRows.filter(r=>filter==="all"||filter==="closed"?filter==="all"||r.closed:filter==="late"?!r.closed&&r.deadline&&r.deadline<today():!r.closed).sort((a,b)=>Number(a.closed)-Number(b.closed)||(a.deadline||"9999").localeCompare(b.deadline||"9999")||b.date.localeCompare(a.date));
+ const tbody=$("defect-rows");tbody.replaceChildren();
+ for(const r of rows){
+  const tr=element("tr");
+  const texts=[r.code+" "+modules[r.code]+"\n"+r.number,roc(r.date)+"\n"+r.location,[...r.details,r.defect,r.tracking?"追蹤編號："+r.tracking:""].filter(Boolean).join("\n")||"請核對原表",r.improvement||"—",roc(r.deadline),defectStatus(r)];
+  texts.forEach((t,i)=>{const td=element("td",t);if(i===5)td.style.color=r.closed?"#26795f":r.deadline&&r.deadline<today()?"#b85252":"#a16c24";tr.appendChild(td);});
+  const td=element("td"),a=element("a","開啟原表");a.href="施工抽查/"+r.code+".html";td.appendChild(a);tr.appendChild(td);tbody.appendChild(tr);
+ }
+ if(!rows.length){const tr=element("tr"),td=element("td",defectSourceErrors?"目前無可顯示紀錄，部分來源讀取異常":"目前沒有符合條件的缺失紀錄");td.colSpan=7;tr.appendChild(td);tbody.appendChild(tr);}
+}
+function showDefects(e){if(e)e.preventDefault();renderDefects();if(!$("defect-dialog").open)$("defect-dialog").showModal();}
+$("defect-card").onclick=showDefects;$("defect-open").onclick=showDefects;$("defect-filter").onchange=renderDefects;$("defect-close").onclick=()=>$("defect-dialog").close();
+
+function meetingNo(value){const s=String(value??"").trim(),m=s.match(/第\s*(\d+)\s*次/)||s.match(/^(\d+)$/);return m?Number(m[1]):null;}
+function mainType(type){return ["工務會議","工程施工協調"].includes(type);}
+function meetingType(r){return r.type|| (r.title?.includes("工程施工協調")?"工程施工協調":"工務會議");}
+function meetingKey(r){return meetingType(r)+"|"+(meetingNo(r.number)??r.number)+"|"+normalize(r.date);}
+function isMainEvent(e){return e.type==="meeting"&&e.main!==false;}
+function predictedNo(date){
+ const td=today(),past=events.filter(e=>isMainEvent(e)&&e.meetingRecorded&&e.date<=td&&Number.isInteger(e.meetingNo));
+ let n=Math.max(0,...past.map(e=>e.meetingNo));if(!n||date<td)return null;
+ const days=new Set();
+ // 已排定的工務會議每日期只計一次；指定期別優先。
+ for(const e of events)if(isMainEvent(e)&&e.date>=td&&e.date<=date&&!e.done&&!e.meetingRecorded)days.add(e.date);
+ for(const e of events)if(isMainEvent(e)&&e.meetingRecorded&&e.date>td&&e.date<=date)days.add(e.date);
+ if(settings.weekly&&settings.start)for(let d=td;d<=date;d=addDays(d,1)){if(weeklySlot(d)&&!events.some(e=>isMainEvent(e)&&e.date===d&&e.meetingRecorded))days.add(d);}
+ days.add(date);
+ // 今日已登錄的會議不再增加期別。
+ for(const d of [...days].sort()){
+  const same=events.filter(e=>isMainEvent(e)&&e.date===d&&!e.done);
+  const known=same.map(e=>e.meetingNo??meetingNo(e.title)).filter(Number.isInteger);
+  if(known.length)n=Math.max(n,...known);
+  else if(!(d===td&&same.some(e=>e.meetingRecorded)))n++;
+ }
+ return n;
+}
+function meetingSummary(){
+ const td=today(),prefix=iso(year,month,1).slice(0,7);
+ const actual=events.filter(e=>isMainEvent(e)&&e.meetingRecorded&&e.date<=td&&e.date.startsWith(prefix));
+ const recent=events.filter(e=>isMainEvent(e)&&e.meetingRecorded&&e.date<=td).sort((a,b)=>b.date.localeCompare(a.date)||(b.meetingNo||0)-(a.meetingNo||0))[0];
+ const next=events.concat(generated(td,addDays(td,35))).filter(e=>isMainEvent(e)&&e.date>=td&&!e.done&&!(e.meetingRecorded&&e.date===td)).sort((a,b)=>a.date.localeCompare(b.date)||Number(!!b.meetingRecorded)-Number(!!a.meetingRecorded))[0];
+ const num=next&&(next.meetingNo??meetingNo(next.title)??predictedNo(next.date));
+ $("cal-next-meeting").textContent=next?roc(next.date)+"｜"+(num?"第"+num+"次工務會議":"工務會議")+(next.meetingRecorded?"（已登錄）":next.projected?"（期別預估）":next.meetingNo||meetingNo(next.title)?"（預排）":"（期別預估）"):"目前未排定";
+ $("meeting-card-date").textContent=next?roc(next.date):"未排定";
+ $("meeting-card-note").textContent=next?((num?"第"+num+"次｜":"")+(next.meetingRecorded?"已登錄":next.projected?"每週五自動預排":"手動排定")+(![2026,2027].includes(+next.date.slice(0,4))?"｜假日待確認":"")):"請確認會議設定";
+ const skips=[];if(settings.weekly)for(let d=td;d<(next?.date||addDays(td,35));d=addDays(d,1)){if(d>=settings.start&&isFriday(d)&&holidays[d])skips.push(roc(d)+" "+holidays[d]);}
+ $("cal-meeting-skips").textContent=skips.length?"連假停排："+skips.join("；"):"";
+ $("cal-meeting-count").textContent=(year-1911)+"年"+month+"月已登錄 "+actual.length+" 次（工務／施工協調）"+(recent?"｜最近 "+roc(recent.date)+(recent.meetingNo?" 第"+recent.meetingNo+"次":""):"")+(errors.includes("工務會議")?"｜資料讀取異常，期別待確認":"");
+}
+
+async function refresh(){
+ if(busy)return;busy=true;$("cal-reload").disabled=true;
+ missing=[];errors=[];events=[];undated=0;filesWaiting=0;pendingRows=[];materialRows=[];defectRows=[];defectSources=0;defectSourceErrors=0;
+ try{
+  try{plans=readPlans();planReadError=false;}catch(e){plans=[];planReadError=true;errors.push("自訂行事曆");}
+  settings=readSettings();$("cal-weekly").checked=settings.weekly;$("cal-start").value=settings.start;$("cal-monthly").checked=settings.monthly;
+  for(const [code,name] of Object.entries(modules)){
+   let raw=[], miss=missing.length, err=errors.length;
+   if(code==="EB09"){try{const r=await readDB("supervision-EB09-v1","records");if(r===null)missing.push(code);else raw=r;}catch(e){errors.push(code);}}else raw=getList(code+"_records_v1");
+   if(errors.length>err)defectSourceErrors++;
+   else if(missing.length===miss)defectSources++;
+   for(const r of raw){
+    try{const d=defectRecord(code,r);if(d){defectRows.push(d);if(!d.closed&&d.deadline)push(d.deadline,"defect",code+" 缺失改善期限｜"+d.number,[d.location,defectStatus(d),d.defect,...d.details].filter(Boolean).join("｜"),"施工抽查/"+code+".html",true);}}catch(e){defectSourceErrors++;console.error(code,e);}
+    const f=code==="EB09"?r?.fields:r;if(!f||!normalize(f.date)){errors.push(code+" 日期");continue;}push(f.date,"inspection",code+" "+name,[f.number,f.location||f.floor||f.layer].filter(Boolean).join("｜"),"施工抽查/"+code+".html");
+   }
+  }
+  materialRows=getList("material_inspection_records_v1");
+  if(materialRows.some(r=>!r||!["待排程","待查驗","待複查","待核對","已查驗","原紀錄已辦結"].includes(r.status)||typeof r.planned!=="string"||typeof r.item!=="string"))errors.push("material_inspection_records_v1");
+  for(const r of materialRows){if(!r)continue;const open=!["已查驗","原紀錄已辦結"].includes(r.status)||r.result==="不合格";const title=[r.category,r.location,r.item].filter(Boolean).join("｜"),detail=[r.status,r.result,r.returned,r.archived].filter(Boolean).join("｜");
+   if(open&&!normalize(r.planned))undated++;
+   if(!open&&(r.returned!=="已回傳"||r.archived!=="已歸檔"))filesWaiting++;
+   if(r.planned&&(open||normalize(r.planned)!==normalize(r.actual)))push(r.planned,"material","預計："+title,detail,"材料管理/meet2.html",open);
+   if(r.actual)push(r.actual,"material","實際："+title,detail,"材料管理/meet2.html");
+  }
+  pendingRows=getList("pending_records_v1");
+  if(pendingRows.some(r=>!r||!["尚未送審","審核中","退回修正","待核對","已核准"].includes(r.status)))errors.push("pending_records_v1");
+  for(const r of pendingRows){if(!r)continue;const open=r.status!=="已核准";if(open&&!r.due&&!r.date)undated++;
+   if(r.due&&normalize(r.due)!==normalize(r.date))push(r.due,"pending","預計送審："+r.name,r.status,"pending.html",open&&!r.date);
+   if(r.date)push(r.date,"pending","送審："+r.name,r.status,"pending.html");
+   if(r.approvedDate)push(r.approvedDate,"pending","核准："+r.name,r.status,"pending.html");
+  }
+  const meetingMap=new Map();
+  for(const r of historicalMeetings){meetingMap.set(meetingKey(r),r);}
+  try{const live=await readDB("supervision-meetings-v1","meetings");if(live===null)missing.push("快速新增會議");else for(const r of live){if(!normalize(r.date))continue;const type=r.type||"工務會議";meetingMap.set(meetingKey(r),{date:normalize(r.date),number:r.number,type,title:type+(meetingNo(r.number)!==null?" 第"+meetingNo(r.number)+"次":" "+String(r.number||"")),detail:[r.location,...(Array.isArray(r.highlights)?r.highlights:[])].filter(Boolean).join("；"),id:r.id});}}catch(e){errors.push("工務會議");}
+  for(const r of meetingMap.values())push(r.date,"meeting",r.title,r.detail||"原始會議紀錄","meet.html"+(r.id?"#"+encodeURIComponent(r.id):""),false,{meetingRecorded:true,meetingNo:meetingNo(r.number),main:mainType(meetingType(r))});
+  const valuations=new Map(historicalValuations.map(r=>[r.no,r]));
+  for(const r of getList("valuation_claims_v2",true)){if(r&&normalize(r.date))valuations.set(r.no,r);}
+  for(const r of valuations.values())push(r.date,"valuation","第"+r.no+"期請款",r.status||"實際請款日期","估驗計價/valuation.html",false,{period:r.no});
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i),m=key?.match(/^supervision-MSR-v1-(\d{3})-(\d{2})$/);if(!m)continue;try{const record=JSON.parse(localStorage.getItem(key));if(!record?.entries||typeof record.entries!=="object")throw Error("格式錯誤");for(const [d,val] of Object.entries(record.entries)){if(!Array.isArray(val)||!val.some(Boolean))continue;const date=normalize(iso(+m[1]+1911,+m[2],+d));if(date)push(date,"report","月報工作紀錄",val.filter(Boolean).join("｜"),"每月報表/MSR.html?year="+m[1]+"&month="+Number(m[2]));}}catch(e){errors.push(key);}}
+  for(const p of plans){const n=p.id.match(/^valuation:(\d+)$/);const done=p.done||(n&&valuations.has(+n[1]));push(p.date,p.type,p.title,p.note||"",p.type==="valuation"?"估驗計價/valuation.html":p.type==="report"?"每月報表/MSR.html":p.type==="meeting"?"meet.html":"",!done,{planId:p.id,done:!!done,main:p.type==="meeting"?!/職安|設計檢討|其他會議/.test(p.title):undefined,meetingNo:p.type==="meeting"?meetingNo(p.title):null});}
+  for(const [date,title] of Object.entries(holidays))push(date,"holiday",title,"政府行政機關辦公日曆");
+  $("cal-source").textContent="資料已更新｜抽查 "+events.filter(e=>e.type==="inspection").length+" 筆｜未建立來源 "+new Set(missing).size+"｜異常 "+new Set(errors).size+(errors.length?"（"+[...new Set(errors)].join("、")+"）":"");
+ }catch(e){errors.push("總體讀取");$("cal-source").textContent="部分資料讀取失敗，請重新更新";console.error(e);}
+ finally{busy=false;$("cal-reload").disabled=false;render();}
+}
+function generated(from,to){
+ const list=[];
+ if(settings.weekly){const start=settings.start;for(let d=from;d<=to;d=addDays(d,1)){if(weeklySlot(d)&&!events.some(e=>e.date===d&&isMainEvent(e)&&!e.done))list.push({date:d,type:"meeting",title:(predictedNo(d)?"第"+predictedNo(d)+"次工務會議（預排）":"每週工務會議（預排）"),main:true,projected:true,detail:"固定每週五，遇國定假日或補假停排",url:"meet.html",pending:d>=today()});}}
+ if(settings.monthly){for(let d=from;d<=to;d=addDays(d,1)){if(addDays(d,1).slice(0,7)!==d.slice(0,7)&&!plans.some(p=>p.type==="report"&&p.id==="report:"+ (+d.slice(0,4)-1911)+"-"+d.slice(5,7)))list.push({date:d,type:"report",title:"月報月底提醒（預排）",detail:"預設提醒，正式截止日可至每月月報設定",url:"每月報表/MSR.html",pending:d>=today()});}}
+ return list;
+}
+function appendEvent(parent,e,showDate=false){
+ const row=element("div",undefined,"cal-event"),dot=element("i",undefined,"cal-dot");dot.style.background=colors[e.type];row.appendChild(dot);
+ const content=element("div");content.style.flex="1";const title=element(e.url?"a":"strong",(showDate?roc(e.date)+"｜":"")+e.title+(e.done?"（已完成）":""));if(e.url)title.href=e.url;content.appendChild(title);
+ if(e.detail)content.appendChild(element("p",e.detail,"cal-small"));row.appendChild(content);
+ if(e.planId){const b=element("button","編輯");b.type="button";b.onclick=()=>openPlan(e.planId);row.appendChild(b);}
+ parent.appendChild(row);
+}
+function modalMatches(prefix,values){
+ const q=tidy($(prefix+"-search").value).toLowerCase();
+ return !q||values.join(" ").toLowerCase().includes(q);
+}
+function modalRow(prefix,values,url,stateIndex,color){
+ const tr=element("tr");
+ values.forEach((t,i)=>{const td=element("td",String(t??"—"));if(i===stateIndex&&color)td.style.color=color;tr.appendChild(td);});
+ const td=element("td");if(url){const a=element("a","開啟原表");a.href=url;td.appendChild(a);}else td.textContent="—";
+ tr.appendChild(td);$(prefix+"-rows").appendChild(tr);
+}
+function modalMessage(prefix,label,cols){
+ const tr=element("tr"),td=element("td",label);td.colSpan=cols;tr.appendChild(td);$(prefix+"-rows").appendChild(tr);
+}
+function modalInit(prefix,key,cols){
+ $(prefix+"-rows").replaceChildren();
+ if(busy){$(prefix+"-modal-summary").textContent="正在讀取資料";modalMessage(prefix,"請稍候…",cols);return false;}
+ if(key&&errors.includes(key)){$(prefix+"-modal-summary").textContent="資料讀取異常，請開啟原表確認";modalMessage(prefix,"暫時無法確認資料",cols);return false;}
+ if(key&&missing.includes(key)){$(prefix+"-modal-summary").textContent="尚未建立資料來源";modalMessage(prefix,"請先開啟原表",cols);return false;}
+ return true;
+}
+function renderPendingModal(){
+ const prefix="pending";if(!modalInit(prefix,"pending_records_v1",6))return;
+ const all=pendingRows.filter(Boolean),open=all.filter(r=>r.status!=="已核准");
+ const overdue=r=>r.status!=="已核准"&&normalize(r.due)&&!normalize(r.date)&&normalize(r.due)<today();
+ const filter=$("pending-filter").value||"open";
+ const rows=all.filter(r=>filter==="all"||filter==="open"&&r.status!=="已核准"||filter==="late"&&overdue(r)||filter===r.status).sort((a,b)=>Number(!!overdue(b))-Number(!!overdue(a))||(normalize(a.due)||"9999").localeCompare(normalize(b.due)||"9999"));
+ let shown=0;
+ for(const r of rows){
+  const state=r.status+(overdue(r)?"｜逾期 "+dayDiff(today(),normalize(r.due))+" 天":"");
+  const cells=[tidy(r.name)||"未填名稱",roc(normalize(r.due)),roc(normalize(r.date)),roc(normalize(r.approvedDate)),state];
+  if(!modalMatches(prefix,cells))continue;
+  modalRow(prefix,cells,"pending.html",4,overdue(r)?"#b85252":r.status==="已核准"?"#26795f":"#a16c24");shown++;
+ }
+ $("pending-modal-summary").textContent="待處理 "+open.length+" 件｜送審逾期 "+open.filter(overdue).length+" 件｜已核准 "+(all.length-open.length)+" 件｜顯示 "+shown+" 件";
+ if(!shown)modalMessage(prefix,"目前沒有符合條件的文件",6);
+}
+function renderMaterialModal(){
+ const prefix="material";if(!modalInit(prefix,"material_inspection_records_v1",7))return;
+ const all=materialRows.filter(Boolean),open=r=>!["已查驗","原紀錄已辦結"].includes(r.status)||r.result==="不合格";
+ const overdue=r=>open(r)&&normalize(r.planned)&&normalize(r.planned)<today();
+ const raw=Number(localStorage.getItem("material_reminder_days_v1")),limit=Number.isInteger(raw)&&raw>=1&&raw<=60?raw:7;
+ const soon=r=>open(r)&&normalize(r.planned)&&dayDiff(normalize(r.planned),today())>=0&&dayDiff(normalize(r.planned),today())<=limit;
+ const files=r=>!open(r)&&(r.returned!=="已回傳"||r.archived!=="已歸檔");
+ const undated=r=>open(r)&&!normalize(r.planned);
+ const f=$("material-filter").value||"open";
+ const rows=all.filter(r=>f==="all"||f==="open"&&open(r)||f==="late"&&overdue(r)||f==="soon"&&soon(r)||f==="undated"&&undated(r)||f==="files"&&files(r)||f==="closed"&&!open(r)).sort((a,b)=>Number(!!overdue(b))-Number(!!overdue(a))||(normalize(a.planned)||"9999").localeCompare(normalize(b.planned)||"9999"));
+ let shown=0;
+ for(const r of rows){
+  const status=[r.status,r.result,overdue(r)?"逾期 "+dayDiff(today(),normalize(r.planned))+" 天":soon(r)?(dayDiff(normalize(r.planned),today())===0?"今日查驗":limit+"日內到期"):""].filter(Boolean).join("｜");
+  const cells=[[r.category,r.item].filter(Boolean).join("｜")||"未填項目",r.location||"—",roc(normalize(r.planned)),roc(normalize(r.actual)),status,[r.returned||"未確認",r.archived||"未確認"].join("｜")];
+  if(!modalMatches(prefix,cells))continue;
+  modalRow(prefix,cells,"材料管理/meet2.html",4,overdue(r)?"#b85252":open(r)?"#a16c24":"#26795f");shown++;
+ }
+ $("material-modal-summary").textContent="待查驗 "+all.filter(open).length+" 件｜逾期 "+all.filter(overdue).length+" 件｜未排定 "+all.filter(undated).length+" 件｜電子檔待留存 "+all.filter(files).length+" 件｜顯示 "+shown+" 件";
+ if(!shown)modalMessage(prefix,"目前沒有符合條件的材料紀錄",7);
+}
+function renderMeetingModal(){
+ const prefix="meeting";if(!modalInit(prefix,null,5))return;
+ const td=today(),to=addDays(td,90),monthPrefix=iso(year,month,1).slice(0,7);
+ const records=events.filter(e=>isMainEvent(e)&&e.meetingRecorded&&e.date<=td);
+ const monthRows=records.filter(e=>e.date.startsWith(monthPrefix));
+ const upcoming=events.concat(generated(td,to)).filter(e=>isMainEvent(e)&&e.date>=td&&!e.done&&!(e.meetingRecorded&&e.date===td)).sort((a,b)=>a.date.localeCompare(b.date)||Number(!!b.meetingRecorded)-Number(!!a.meetingRecorded));
+ const skips=[];
+ if(settings.weekly)for(let d=td;d<=to;d=addDays(d,1))if(d>=settings.start&&isFriday(d)&&holidays[d])skips.push({date:d,title:holidays[d],skipped:true,detail:"固定週五例會停排，期別不增加"+(events.some(e=>isMainEvent(e)&&e.date===d&&!e.done)?"；另有已登錄或手動會議，請依原紀錄確認":"")});
+ const f=$("meeting-filter").value||"upcoming",next=upcoming[0];
+ const list=f==="skipped"?skips:f==="month"?monthRows:f==="history"?records:upcoming.filter(e=>e.date<=to);
+ list.sort((a,b)=>f==="history"||f==="month"?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+ let shown=0;
+ for(const e of list){
+  const state=e.skipped?"連假停排":e.meetingRecorded?(e.date<=td?"已登錄（歷史）":"已登錄（未來）"):e.projected?"自動預排":"手動預排";
+  const n=e.meetingNo??meetingNo(e.title)??(!e.skipped&&e.date>=td?predictedNo(e.date):null);
+  const title=e.skipped?e.title:(n&&!meetingNo(e.title)?"第"+n+"次｜":"")+e.title;
+  const cells=[roc(e.date),title,state,e.detail||"—"];
+  if(!modalMatches(prefix,cells))continue;
+  modalRow(prefix,cells,e.skipped?null:e.url||"meet.html",2,e.skipped?"#b85252":e.meetingRecorded?"#26795f":"#7e65b1");shown++;
+ }
+ $("meeting-modal-summary").textContent="下次會議 "+(next?roc(next.date)+"｜"+((next.meetingNo??meetingNo(next.title)??predictedNo(next.date))?"第"+(next.meetingNo??meetingNo(next.title)??predictedNo(next.date))+"次":"期別待確認"):"未排定")+"｜"+(year-1911)+"年"+month+"月已登錄 "+monthRows.length+" 次｜顯示 "+shown+" 筆"+(errors.includes("工務會議")?"｜會議資料讀取異常，期別待確認":"");
+ if(!shown)modalMessage(prefix,"目前沒有符合條件的會議紀錄",5);
+}
+const modalRenderers={pending:renderPendingModal,material:renderMaterialModal,meeting:renderMeetingModal};
+for(const [prefix,draw] of Object.entries(modalRenderers)){
+ $(prefix+"-card").onclick=e=>{e.preventDefault();$(prefix+"-filter").value=prefix==="meeting"?"upcoming":"open";$(prefix+"-search").value="";draw();if(!$(prefix+"-dialog").open)$(prefix+"-dialog").showModal();};
+ $(prefix+"-close").onclick=()=>$(prefix+"-dialog").close();
+ $(prefix+"-filter").onchange=draw;$(prefix+"-search").oninput=draw;
+}
+
+function render(){
+ const from=iso(year,month,1),last=iso(year,month,new Date(year,month,0).getDate());
+ const monthEvents=events.concat(generated(from,last)).filter(e=>e.date>=from&&e.date<=last);
+ $("cal-title").textContent=(year-1911)+"年 "+month+"月｜工程行事曆"+(![2026,2027].includes(year)?"（國定假日未建檔）":"");
+ const yList=[...new Set([2024,2025,2026,2027,2028,2029,year,+today().slice(0,4),...events.map(e=>+e.date.slice(0,4))])].sort((a,b)=>a-b);
+ $("cal-year").replaceChildren(...yList.map(y=>new Option((y-1911)+"年",y)));$("cal-year").value=year;$("cal-month").value=month;
+ const grid=$("cal-grid");grid.replaceChildren();
+ "日一二三四五六".split("").forEach(d=>grid.appendChild(element("div",d,"cal-week")));
+ const offset=new Date(year,month-1,1).getDay();
+ for(let i=0;i<offset;i++)grid.appendChild(element("div",undefined,"cal-blank"));
+ const count=new Date(year,month,0).getDate();
+ for(let d=1;d<=count;d++){
+  const date=iso(year,month,d),records=monthEvents.filter(e=>e.date===date);
+  const b=element("button",undefined,"cal-cell"+(date===selected?" cal-selected":"")+(date===today()?" cal-now":"")+([0,6].includes(new Date(year,month-1,d).getDay())?" cal-weekend":"")+(holidays[date]?" cal-holiday":""));
+  b.type="button";b.setAttribute("aria-label",roc(date)+"，"+records.length+"筆事項");b.onclick=()=>{selected=date;render();if(!$("cal-day-dialog").open)$("cal-day-dialog").showModal();};
+  b.appendChild(element("span",String(d),"cal-num"));
+  const groups=[];
+  for(const type of Object.keys(typeNames)){const list=records.filter(e=>e.type===type);if(!list.length)continue;groups.push({type,text:type==="inspection"?"抽查 "+list.length+" 次":type==="holiday"?list[0].title:list.length===1?list[0].title:typeNames[type]+" "+list.length+" 件"});}
+  for(const e of groups.slice(0,4)){const tag=element("span",e.text,"cal-tag");tag.style.background=colors[e.type];tag.title=e.text;b.appendChild(tag);}
+  if(groups.length>4)b.appendChild(element("span","另有 "+(groups.length-4)+" 類","cal-more"));
+  grid.appendChild(b);
+ }
+ while((grid.children.length-7)%7)grid.appendChild(element("div",undefined,"cal-blank"));
+ const day=$("cal-day-events");day.replaceChildren();$("cal-day-title").textContent=roc(selected)+"｜當日事項";
+ const dayRows=monthEvents.filter(e=>e.date===selected).sort((a,b)=>Object.keys(typeNames).indexOf(a.type)-Object.keys(typeNames).indexOf(b.type));
+ if(!dayRows.length)day.appendChild(element("p","目前沒有紀錄","cal-small"));else dayRows.forEach(e=>appendEvent(day,e));
+ meetingSummary();
+ renderPending();
+ renderDefects();
+ for(const [prefix,draw] of Object.entries(modalRenderers))if($(prefix+"-dialog").open)draw();
+}
+function setMonth(y,m,d=1){const t=new Date(y,m-1,1);year=t.getFullYear();month=t.getMonth()+1;selected=iso(year,month,Math.min(d,new Date(year,month,0).getDate()));render();}
+function openPlan(id){
+ if($("cal-day-dialog").open)$("cal-day-dialog").close();
+ if(planReadError)return alert("行事曆資料異常，暫停編輯");
+ edit=id||null;const p=plans.find(x=>x.id===id);$("cal-date").value=p?.date||selected;$("cal-type").value=p?.type||"custom";$("cal-name").value=p?.title||"";$("cal-note").value=p?.note||"";$("cal-done").checked=!!p?.done;$("cal-delete").hidden=!p;$("cal-dialog").showModal();
+}
+function writePlans(next){try{if(planReadError)throw Error("原資料異常");localStorage.setItem(PLAN,JSON.stringify(next));$("cal-dialog").close();refresh();}catch(e){alert("儲存失敗："+e.message);}}
+$("cal-form").onsubmit=e=>{e.preventDefault();try{const old=readPlans(),r={id:edit||"cal-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),date:$("cal-date").value,type:$("cal-type").value,title:$("cal-name").value.trim(),note:$("cal-note").value.trim(),done:$("cal-done").checked};if(!normalize(r.date)||!r.title)return alert("請輸入有效日期及名稱");if(edit&&/^(report|valuation):/.test(edit)&&!edit.startsWith(r.type+":"))return alert("原模組建立的排程請保留原類別");if(edit&&!old.some(p=>p.id===edit))return alert("原紀錄已不存在，請重新更新");writePlans([...old.filter(p=>p.id!==r.id),r]);selected=r.date;year=+selected.slice(0,4);month=+selected.slice(5,7);}catch(e){alert("讀取失敗："+e.message);}};
+$("cal-delete").onclick=()=>{if(!edit||!confirm("確定刪除此排程？原模組正式資料不受影響。"))return;try{writePlans(readPlans().filter(p=>p.id!==edit));}catch(e){alert(e.message);}};
+$("cal-day-close").onclick=()=>$("cal-day-dialog").close();$("cal-day-add").onclick=()=>openPlan(null);
+$("cal-cancel").onclick=()=>$("cal-dialog").close();$("cal-add").onclick=()=>openPlan(null);
+$("cal-prev").onclick=()=>setMonth(year,month-1);$("cal-next").onclick=()=>setMonth(year,month+1);
+$("cal-today").onclick=()=>{const t=today();setMonth(+t.slice(0,4),+t.slice(5,7),+t.slice(8));};
+$("cal-year").onchange=()=>setMonth(+$("cal-year").value,month);$("cal-month").onchange=()=>setMonth(year,+$("cal-month").value);
+$("cal-month").replaceChildren(...Array.from({length:12},(_,i)=>new Option((i+1)+"月",i+1)));
+$("cal-reload").onclick=refresh;
+$("cal-save-settings").onclick=()=>{const start=normalize($("cal-start").value);if(!start)return alert("請填會議起始日期");try{localStorage.setItem(SETTINGS,JSON.stringify({weekly:$("cal-weekly").checked,start:fridayOnOrAfter(start),monthly:$("cal-monthly").checked}));refresh();}catch(e){alert("設定儲存失敗");}};
+$("cal-print").onclick=()=>{document.body.classList.add("cal-printing");window.print();document.body.classList.remove("cal-printing");};
+window.addEventListener("afterprint",()=>document.body.classList.remove("cal-printing"));
+for(const [type,name] of Object.entries(typeNames)){const span=element("span"),dot=element("i",undefined,"cal-dot");dot.style.background=colors[type];span.append(dot,element("span",name));$("cal-legend").appendChild(span);}
+window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);
+window.addEventListener("storage",e=>{if(e.key===null||e.key===PLAN||e.key===SETTINGS||e.key?.startsWith("supervision-MSR-v1-")||e.key?.startsWith("EB")||["valuation_claims_v2","material_inspection_records_v1","pending_records_v1"].includes(e.key)){if($("cal-dialog").open&&e.key===PLAN){$("cal-dialog").close();alert("其他分頁已更新排程，請重新編輯");}refresh();}});
+let lastToday=today();setInterval(()=>{if(!document.hidden&&!$("cal-dialog").open){if(lastToday!==today()){lastToday=today();}refresh();}},60000);
+refresh();
+})();
+
+</script>
+<script>
+/* V1.6 固定工作台導覽：首頁保持原 DOM，各功能保持原 HTML。 */
+(()=>{
+"use strict";
+const bar=document.querySelector(".sidebar");
+const links=[...bar.querySelectorAll("nav a")];
+const panel=document.getElementById("portal-module");
+const frame=document.getElementById("portal-frame");
+const homeURL=new URL("index.html",location.href);
+const rootURL=new URL("./",homeURL);
+let openedURL=null;
+let moduleOpen=false;
+const active=(link)=>{
+ links.forEach(a=>{const on=a===link;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+};
+const navFor=(url)=>{
+ const pathname=decodeURIComponent(url.pathname);
+ if(pathname===decodeURIComponent(homeURL.pathname)||pathname===decodeURIComponent(rootURL.pathname))return links[0];
+ const exact=links.find(a=>{const u=new URL(a.getAttribute("href"),homeURL);return !a.getAttribute("href").startsWith("#")&&u.pathname===url.pathname;});
+ if(exact)return exact;
+ if(pathname.includes("/施工抽查/"))return links.find(a=>a.getAttribute("href")==="施工抽查/inspection.html");
+ if(pathname.includes("/施工日誌/"))return links.find(a=>a.getAttribute("href")==="施工日誌/log_old.html");
+ if(pathname.includes("/監造報表/"))return links.find(a=>a.getAttribute("href")==="監造報表/DSU.html");
+ if(pathname.includes("/材料管理/"))return links.find(a=>a.getAttribute("href")==="材料管理/meet2.html");
+ if(pathname.includes("/估驗計價/"))return links.find(a=>a.getAttribute("href")==="估驗計價/valuation.html");
+ if(pathname.includes("/每月報表/"))return links.find(a=>a.getAttribute("href")==="每月報表/MSR.html");
+ if(pathname.endsWith("/defects.html"))return links.find(a=>a.getAttribute("href").includes("EB01.html"));
+ return null;
+};
+function sameSite(url){return url.origin===homeURL.origin&&url.pathname.startsWith(rootURL.pathname);}
+function homePath(url){return url.pathname===homeURL.pathname||url.pathname===rootURL.pathname;}
+function appLink(url){return sameSite(url)&&(homePath(url)||/\.html?$/i.test(url.pathname));}
+function updateMobileHeight(){document.documentElement.style.setProperty("--portal-mobile-nav-height",bar.getBoundingClientRect().height+"px");}
+function closeDialogs(){
+ document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+}
+function showHome(hash=""){
+ const wasOpen=moduleOpen;
+ moduleOpen=false;panel.hidden=true;document.body.classList.remove("portal-module-open");
+ active(hash==="#latest-photos"?links.find(a=>a.getAttribute("href")==="#latest-photos"):links[0]);
+ requestAnimationFrame(()=>{
+  if(hash){const id=decodeURIComponent(hash.slice(1));document.getElementById(id)?.scrollIntoView({block:"start"});}
+  else window.scrollTo({top:0,behavior:"auto"});
+  if(wasOpen){window.dispatchEvent(new Event("focus"));window.dispatchEvent(new Event("resize"));}
+ });
+}
+function route(href,navLink=null){
+ const url=new URL(href,homeURL);
+ if(homePath(url)){closeDialogs();showHome(url.hash);return true;}
+ if(!appLink(url))return false;
+ closeDialogs();moduleOpen=true;document.body.classList.add("portal-module-open");panel.hidden=false;
+ updateMobileHeight();window.scrollTo(0,0);
+ const match=navLink||navFor(url);
+ if(match)active(match);else active(null);
+ frame.title=match?match.textContent.trim().replace(/^[^\u4e00-\u9fff]+/,""):"監造管理功能頁面";
+ if(openedURL!==url.href){openedURL=url.href;frame.src=url.href;}
+ return true;
+}
+// 連結事件在原表單的 onclick 之後執行，避免攔截 V1.5 彈出視窗。
+document.addEventListener("click",e=>{
+ if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const quick=e.target.closest("[data-portal-href]");
+ if(quick){if(route(quick.dataset.portalHref))e.preventDefault();return;}
+ const a=e.target.closest("a[href]");
+ if(!a||a.hasAttribute("download")||a.target==="_blank")return;
+ const url=new URL(a.href,homeURL);
+ if(!appLink(url))return;
+ // 首頁一般錨點仍照原意；側欄「工地照片」回首頁並定位。
+ if(a.getAttribute("href").startsWith("#")&&!bar.contains(a))return;
+ if(route(url.href,bar.contains(a)?a:null))e.preventDefault();
+});
+frame.addEventListener("load",()=>{
+ try{
+  const childURL=new URL(frame.contentWindow.location.href);
+  if(!sameSite(childURL)||childURL.href==="about:blank")return;
+  if(homePath(childURL)){openedURL=null;if(moduleOpen)showHome(childURL.hash);return;}
+  openedURL=childURL.href;
+  if(moduleOpen){const match=navFor(childURL);if(match)active(match);}
+  const doc=frame.contentDocument;
+  // 子頁面的「首頁」連結返回外層工作台；其他同站連結正常在 iframe 中切換。
+  doc.addEventListener("click",e=>{
+   if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   const a=e.target.closest("a[href]");if(!a||a.hasAttribute("download")||a.target==="_blank")return;
+   const url=new URL(a.href,childURL);
+   if(!appLink(url))return;
+   if(homePath(url)){e.preventDefault();showHome(url.hash);}
+   else if(a.target==="_top"||a.target==="_parent"){e.preventDefault();route(url.href);}
+  });
+ }catch(error){/* 非同網域附件或頁面保留原本瀏覽器行為。 */}
+});
+if(typeof ResizeObserver==="function")new ResizeObserver(updateMobileHeight).observe(bar);
+window.addEventListener("resize",updateMobileHeight);
+updateMobileHeight();active(links[0]);
+})();
+</script>
+</body>
+</html>

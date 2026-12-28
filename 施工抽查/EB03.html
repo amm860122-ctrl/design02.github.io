@@ -1,0 +1,2181 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EB03 開挖作業抽查</title>
+
+<style>
+
+/* 1. 基本版面 */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf1f6;
+    color: #23384c;
+    font: 16px "Microsoft JhengHei", sans-serif;
+}
+
+header {
+    background: #15314f;
+    color: white;
+    text-align: center;
+    padding: 24px;
+}
+
+header h1 {
+    margin: 0 0 12px;
+}
+
+nav a {
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 16px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #ccd9e6;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+h2, h3 {
+    text-align: center;
+}
+
+/* 2. 按鈕及輸入欄位 */
+
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #bdcddd;
+    border-radius: 6px;
+    padding: 9px;
+    background: white;
+}
+
+button {
+    cursor: pointer;
+}
+
+button.active,
+button.primary {
+    background: #15314f;
+    color: white;
+}
+
+input, select, textarea {
+    width: 100%;
+}
+
+textarea {
+    min-height: 65px;
+    resize: vertical;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+#years {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.buttons button:first-child {
+    grid-column: 1 / -1;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 160px;
+}
+
+.fields, .photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fields input,
+.fields select,
+.fields textarea {
+    margin-top: 6px;
+}
+
+/* 3. 抽查表格 */
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #aebdcc;
+    padding: 8px;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #e8eff6;
+}
+
+.phase {
+    background: #15314f;
+    color: white;
+    font-weight: bold;
+}
+
+/* 4. 施工照片 */
+
+.photo {
+    border: 1px solid #aebdcc;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.photo img {
+    width: 100%;
+    height: 280px;
+    object-fit: contain;
+    background: #f4f6f8;
+}
+
+/* 5. 歷史紀錄 */
+
+.record {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    border-bottom: 1px solid #ccd9e6;
+}
+
+.record div {
+    flex: 1;
+    min-width: 180px;
+}
+
+.muted {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.bad {
+    color: #b91c1c;
+}
+
+.ok {
+    color: #16803c;
+}
+
+/* 6. 抽查統計 */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.stat {
+    text-align: center;
+    border: 1px solid #ccd9e6;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+}
+
+.print-value,
+.filtered,
+[hidden] {
+    display: none !important;
+}
+
+/* 7. A4表格預覽 */
+
+.preview #editor {
+    width: 210mm;
+    max-width: 100%;
+    margin: auto;
+    padding: 10mm;
+    color: black;
+    border-radius: 0;
+    font-size: 12px;
+}
+
+.preview #editor input,
+.preview #editor textarea,
+.preview #editor select,
+.preview .edit-only {
+    display: none !important;
+}
+
+.preview .print-value {
+    display: block !important;
+    white-space: pre-wrap;
+}
+
+.preview .filtered {
+    display: table-row !important;
+}
+
+.preview table {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.preview th,
+.preview .phase {
+    background: #eee;
+    color: black;
+}
+
+.preview .photos {
+    grid-template-columns: 1fr;
+}
+
+.preview .photo img {
+    height: 85mm;
+}
+
+.preview .scroll {
+    overflow: visible;
+}
+
+/* 8. 開挖高程比對 */
+
+#comparison {
+    text-align: center;
+    font-weight: bold;
+    font-size: 20px;
+    padding: 15px;
+}
+
+/* 9. 手機版 */
+
+@media (max-width: 650px) {
+
+    main {
+        padding: 8px;
+    }
+
+    .fields, .photos {
+        grid-template-columns: 1fr;
+    }
+
+    .buttons, #years {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+/* 10. PDF列印 */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    body {
+        background: white;
+        color: black;
+        font-size: 10pt;
+    }
+
+    header,
+    #history,
+    .no-print {
+        display: none !important;
+    }
+
+    main,
+    #editor,
+    .preview #editor {
+        width: auto;
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        font-size: 10pt;
+    }
+
+    #editor input,
+    #editor textarea,
+    #editor select {
+        display: none !important;
+    }
+
+    .print-value {
+        display: block !important;
+        white-space: pre-wrap;
+    }
+
+    .filtered {
+        display: table-row !important;
+    }
+
+    .scroll {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 4px;
+        font-size: 9pt;
+    }
+
+    th, .phase {
+        background: white !important;
+        color: black !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr, .photo {
+        break-inside: avoid;
+    }
+
+    h3 {
+        break-after: avoid;
+    }
+
+    .photos {
+        display: block;
+    }
+
+    .photo img {
+        height: 85mm;
+        object-fit: contain;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>EB03 開挖作業抽查</h1>
+
+    <nav>
+        <a href="../index.html">首頁</a>
+        <a href="inspection.html">施工抽查</a>
+        <a href="EB03.html">開挖作業</a>
+    </nav>
+
+</header>
+
+<main>
+
+<!-- 歷史紀錄首頁 -->
+
+<section id="history">
+
+    <div class="panel">
+
+        <h3>年度快速分類</h3>
+
+        <div id="years" class="buttons"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>月份快速分類</h3>
+
+        <div id="months" class="buttons"></div>
+
+    </div>
+
+    <div class="toolbar">
+
+        <input id="search"
+               placeholder="搜尋日期、編號、位置">
+
+        <button id="newBtn" class="primary">
+            ＋ 新增抽查
+        </button>
+
+        <button id="exportBtn">
+            匯出備份
+        </button>
+
+        <button id="importBtn">
+            匯入備份
+        </button>
+
+        <input id="importFile"
+               type="file"
+               accept=".json"
+               hidden>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>歷史開挖抽查紀錄</h3>
+
+        <div id="records"></div>
+
+    </div>
+
+</section>
+
+<!-- 正式抽查表 -->
+
+<section id="editor" class="panel" hidden>
+
+    <h2>開挖作業抽查表</h2>
+
+    <h3>台北信友堂新建工程</h3>
+
+    <div id="fields" class="fields"></div>
+
+    <h3>開挖及安全監測資料</h3>
+
+    <div id="excavation" class="fields"></div>
+
+    <div id="comparison"></div>
+
+    <p class="muted">
+
+        高程差＝實測高程－設計高程；
+        負值代表低於設計面。
+        是否超挖及合格須依核定圖說判定。
+
+    </p>
+
+    <div id="stats" class="stats"></div>
+
+    <p>
+        ○ 合格　
+        × 有缺失　
+        ／ 不適用
+    </p>
+
+    <div id="phases"
+         class="toolbar no-print edit-only">
+    </div>
+
+    <div class="scroll">
+
+        <table>
+
+            <colgroup>
+
+                <col style="width:25%">
+
+                <col style="width:35%">
+
+                <col style="width:28%">
+
+                <col style="width:12%">
+
+            </colgroup>
+
+            <thead>
+
+                <tr>
+
+                    <th>抽查項目</th>
+
+                    <th>抽查標準</th>
+
+                    <th>實際抽查情形</th>
+
+                    <th>結果</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="rows"></tbody>
+
+        </table>
+
+    </div>
+
+    <h3>缺失改善及複查</h3>
+
+    <div id="review" class="fields"></div>
+
+    <h3>施工照片</h3>
+
+    <div class="no-print edit-only">
+
+        <input id="photoInput"
+               type="file"
+               accept="image/*"
+               multiple>
+
+    </div>
+
+    <div id="photos" class="photos"></div>
+
+    <h3>抽查人員簽認</h3>
+
+    <div id="signatures" class="fields"></div>
+
+    <div class="toolbar no-print">
+
+        <button id="saveBtn"
+                class="primary edit-only">
+
+            儲存紀錄
+
+        </button>
+
+        <button id="previewBtn">
+
+            表格預覽
+
+        </button>
+
+        <button id="printBtn">
+
+            列印 / PDF
+
+        </button>
+
+        <button id="closeBtn"
+                class="edit-only">
+
+            返回列表
+
+        </button>
+
+    </div>
+
+</section>
+
+</main>
+
+<script>
+
+/* ==================================
+   11. 開挖作業抽查項目
+================================== */
+
+const groups = {
+
+    "施工前": [
+
+        [
+            "開挖施工計畫及核定圖說",
+            "確認核定圖說、開挖順序及施工計畫版本"
+        ],
+
+        [
+            "地下管線及障礙物",
+            "確認管線調查、保護及障礙物處理"
+        ],
+
+        [
+            "安全支撐配置",
+            "確認擋土及支撐配置符合核定計畫"
+        ],
+
+        [
+            "安全監測初始值",
+            "確認儀器配置、初始值及監測計畫"
+        ],
+
+        [
+            "開挖機具及人員",
+            "確認機具檢查及操作人員資格"
+        ],
+
+        [
+            "地下水位及抽排水設備",
+            "確認水位、排水設備及備援措施"
+        ],
+
+        [
+            "開挖作業主管",
+            "確認依法應設之作業主管及現場管理措施"
+        ]
+
+    ],
+
+    "施工中": [
+
+        [
+            "分層分區開挖",
+            "依核定順序、分層深度及分區施工"
+        ],
+
+        [
+            "開挖深度及高程",
+            "依核定圖說及容許誤差確認"
+        ],
+
+        [
+            "超挖情形",
+            "不得任意超挖，異常依核定程序處理"
+        ],
+
+        [
+            "安全支撐架設時機",
+            "依核定順序完成支撐及必要查驗後再進行下一階段"
+        ],
+
+        [
+            "連續壁滲漏水",
+            "確認滲漏、湧水及流砂異常並依計畫處置"
+        ],
+
+        [
+            "地下水位及排水",
+            "依核定水位控制及抽排水計畫確認"
+        ],
+
+        [
+            "開挖面及土層",
+            "確認土層、裂縫、坍塌及隆起異常"
+        ],
+
+        [
+            "安全監測數據",
+            "依核定管理值、警戒值及監測趨勢研判"
+        ],
+
+        [
+            "挖土機作業安全",
+            "確認作業區隔離、指揮及人機動線"
+        ],
+
+        [
+            "土方堆置及載重",
+            "依核定載重及堆置位置管制"
+        ],
+
+        [
+            "上下設備及開口防護",
+            "確認安全通道、上下設備及墜落防護"
+        ]
+
+    ],
+
+    "施工完": [
+
+        [
+            "完成面高程",
+            "依核定設計高程及容許誤差查驗"
+        ],
+
+        [
+            "基底土層",
+            "確認與設計條件相符，異常提報研判"
+        ],
+
+        [
+            "基底擾動及隆起",
+            "確認無未處理之異常擾動、隆起或湧砂"
+        ],
+
+        [
+            "基底積水及清理",
+            "依後續施工要求完成排水及清理"
+        ],
+
+        [
+            "安全支撐及監測",
+            "確認支撐狀況與監測結果符合核定計畫"
+        ],
+
+        [
+            "缺失改善及複查",
+            "確認缺失處理及後續施工查驗條件"
+        ]
+
+    ]
+
+};
+
+
+/* ==================================
+   12. 基本設定
+================================== */
+
+const $ = id => document.getElementById(id);
+
+const key = "EB03_records_v1";
+
+const clone = x => JSON.parse(JSON.stringify(x));
+
+let records = [];
+let draft = null;
+
+let year = "全部";
+let month = "全部";
+let phase = "全部";
+
+let dirty = false;
+let busy = false;
+
+
+/* ==================================
+   13. 資料格式檢查
+================================== */
+
+function valid(r) {
+
+    return r &&
+
+        typeof r.id === "string" &&
+
+        typeof r.number === "string" &&
+
+        r.number.startsWith("EB03-") &&
+
+        typeof r.date === "string" &&
+
+        /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+
+        r.items &&
+
+        Object.keys(groups).every(g =>
+
+            Array.isArray(r.items[g]) &&
+
+            r.items[g].length === groups[g].length &&
+
+            r.items[g].every(i =>
+
+                i &&
+
+                ["name", "standard", "actual"].every(
+                    k => typeof i[k] === "string"
+                ) &&
+
+                ["", "○", "×", "／"].includes(i.result)
+
+            )
+
+        ) &&
+
+        Array.isArray(r.photos) &&
+
+        r.photos.every(p =>
+
+            p &&
+
+            typeof p.src === "string" &&
+
+            /^data:image\/(jpeg|png|webp);base64,/.test(p.src)
+
+        );
+
+}
+
+try {
+
+    let a = JSON.parse(
+        localStorage.getItem(key) || "[]"
+    );
+
+    if (!Array.isArray(a) || !a.every(valid)) {
+
+        throw Error();
+
+    }
+
+    records = a;
+
+} catch (e) {
+
+    alert("本機資料讀取失敗，請先確認備份。");
+
+}
+
+
+/* ==================================
+   14. 日期轉換
+================================== */
+
+function today() {
+
+    let d = new Date();
+
+    return `${d.getFullYear()}-${
+        String(d.getMonth() + 1).padStart(2, "0")
+    }-${
+        String(d.getDate()).padStart(2, "0")
+    }`;
+
+}
+
+function roc(d) {
+
+    return d
+
+        ? `${Number(d.slice(0, 4)) - 1911}/${
+            d.slice(5, 7)
+        }/${d.slice(8, 10)}`
+
+        : "";
+
+}
+
+
+/* ==================================
+   15. 網頁元件
+================================== */
+
+function el(t, s, c) {
+
+    let n = document.createElement(t);
+
+    if (s !== undefined) {
+
+        n.textContent = s;
+
+    }
+
+    if (c) {
+
+        n.className = c;
+
+    }
+
+    return n;
+
+}
+
+function btn(s, f, a = false) {
+
+    let n = el(
+        "button",
+        s,
+        a ? "active" : ""
+    );
+
+    n.onclick = f;
+
+    return n;
+
+}
+
+
+/* ==================================
+   16. 儲存資料
+================================== */
+
+function persist(a) {
+
+    try {
+
+        localStorage.setItem(
+            key,
+            JSON.stringify(a)
+        );
+
+        records = a;
+
+        historyView();
+
+        return true;
+
+    } catch (e) {
+
+        alert(
+            "儲存失敗：請確認瀏覽器空間，或減少照片。"
+        );
+
+        return false;
+
+    }
+
+}
+
+
+/* ==================================
+   17. 年度月份快速分類
+================================== */
+
+function historyView() {
+
+    let ys = [...new Set([
+
+        ...Array.from({
+
+            length: Math.max(
+                4,
+                new Date().getFullYear() - 1911 - 115 + 2
+            )
+
+        }, (_, i) => 115 + i),
+
+        ...records.map(r =>
+            Number(r.date.slice(0, 4)) - 1911
+        )
+
+    ])].sort((a, b) => a - b);
+
+    $("years").replaceChildren();
+
+    for (let y of ["全部", ...ys]) {
+
+        const count = records.filter(r =>
+
+            y === "全部" ||
+
+            Number(r.date.slice(0, 4)) - 1911 === y
+
+        ).length;
+
+        $("years").append(
+
+            btn(
+
+                `${y === "全部"
+                    ? "全部年度"
+                    : y + "年"}（${count}筆）`,
+
+                () => {
+
+                    year = y;
+
+                    month = "全部";
+
+                    historyView();
+
+                },
+
+                year === y
+
+            )
+
+        );
+
+    }
+
+    let base = records.filter(r =>
+
+        year === "全部" ||
+
+        Number(r.date.slice(0, 4)) - 1911 === year
+
+    );
+
+    $("months").replaceChildren();
+
+    for (let m of [
+
+        "全部",
+
+        ...Array.from(
+            {length: 12},
+            (_, i) => i + 1
+        )
+
+    ]) {
+
+        const count = base.filter(r =>
+
+            m === "全部" ||
+
+            Number(r.date.slice(5, 7)) === m
+
+        ).length;
+
+        $("months").append(
+
+            btn(
+
+                `${m === "全部"
+                    ? "全部月份"
+                    : m + "月"}（${count}筆）`,
+
+                () => {
+
+                    month = m;
+
+                    historyView();
+
+                },
+
+                month === m
+
+            )
+
+        );
+
+    }
+
+    let q = $("search").value.toLowerCase();
+
+    let list = base.filter(r =>
+
+        (
+
+            month === "全部" ||
+
+            Number(r.date.slice(5, 7)) === month
+
+        ) &&
+
+        [
+
+            r.number,
+            r.date,
+            roc(r.date),
+            r.location,
+            r.stage
+
+        ].join(" ").toLowerCase().includes(q)
+
+    ).sort((a, b) =>
+        b.date.localeCompare(a.date)
+    );
+
+    $("records").replaceChildren();
+
+    if (!list.length) {
+
+        $("records").append(
+
+            el(
+                "p",
+                "目前沒有抽查紀錄",
+                "muted"
+            )
+
+        );
+
+    }
+
+    for (let r of list) {
+
+        let row = el(
+            "div",
+            undefined,
+            "record"
+        );
+
+        let info = el("div");
+
+        info.append(
+
+            el(
+                "strong",
+                `${roc(r.date)} ｜ ${r.number}`
+            ),
+
+            el(
+                "p",
+                `${r.location || "未填位置"} ｜ ${
+                    r.stage || "未填階段"
+                }`
+            ),
+
+            el(
+                "p",
+                `缺失：${
+                    Object.values(r.items)
+                    .flat()
+                    .filter(i => i.result === "×")
+                    .length
+                }項 ｜ 照片：${r.photos.length}張`
+            )
+
+        );
+
+        row.append(
+
+            info,
+
+            btn(
+                "開啟／編輯",
+                () => openEditor(r)
+            ),
+
+            btn("刪除", () => {
+
+                if (confirm("確定刪除？")) {
+
+                    persist(
+                        records.filter(
+                            x => x.id !== r.id
+                        )
+                    );
+
+                }
+
+            })
+
+        );
+
+        $("records").append(row);
+
+    }
+
+}
+
+
+/* ==================================
+   18. 基本資料欄位
+================================== */
+
+const defs = [
+
+    ["number", "抽查編號"],
+
+    ["date", "檢查日期", "date"],
+
+    ["location", "檢查位置"],
+
+    [
+        "timing",
+        "檢查時機",
+        ["施工前", "施工中", "施工完", "跨階段"]
+    ],
+
+    ["contractor", "承攬廠商"],
+
+    ["drawing", "核定圖號及版次"],
+
+    ["weather", "天候"],
+
+    ["supervisor", "開挖作業主管"]
+
+];
+
+
+/* ==================================
+   19. 開挖工程專用欄位
+================================== */
+
+const excavation = [
+
+    ["stage", "開挖階段"],
+
+    ["axis", "施工軸線／區域"],
+
+    ["designGL", "設計高程 GL（m）", "number"],
+
+    ["actualGL", "實測高程 GL（m）", "number"],
+
+    ["benchmark", "高程基準／測點"],
+
+    ["waterGL", "地下水位 GL（m）", "number"],
+
+    ["waterStandard", "核定水位控制標準"],
+
+    ["support", "安全支撐層別及完成情形"],
+
+    ["monitorDate", "監測日期", "date"],
+
+    ["monitorReport", "監測報表編號"],
+
+    ["soil", "土層及開挖面情形", "textarea"],
+
+    ["drainage", "抽排水及異常情形", "textarea"]
+
+];
+
+
+/* ==================================
+   20. 缺失改善及複查
+================================== */
+
+const review = [
+
+    ["defect", "缺失事項", "textarea"],
+
+    ["improvement", "改善情形", "textarea"],
+
+    ["reviewDate", "複查日期", "date"],
+
+    [
+        "reviewResult",
+        "複查結果",
+        ["無缺失", "尚未複查", "已改善", "未改善"]
+    ],
+
+    ["reviewPerson", "複查人員"],
+
+    ["defectNumber", "缺失追蹤編號"],
+
+    ["remarks", "備註", "textarea"]
+
+];
+
+
+/* ==================================
+   21. 自動建立輸入欄位
+================================== */
+
+function control(p, t, v, f) {
+
+    let n = el(
+
+        Array.isArray(t)
+
+            ? "select"
+
+            : t === "textarea"
+
+                ? "textarea"
+
+                : "input"
+
+    );
+
+    if (Array.isArray(t)) {
+
+        for (let s of ["", ...t]) {
+
+            let o = el(
+                "option",
+                s || "請選擇"
+            );
+
+            o.value = s;
+
+            n.append(o);
+
+        }
+
+    } else if (t !== "textarea") {
+
+        n.type = t || "text";
+
+        if (t === "number") {
+
+            n.step = "any";
+
+        }
+
+    }
+
+    n.value = v ?? "";
+
+    let s = el(
+
+        "span",
+
+        t === "date"
+
+            ? roc(n.value)
+
+            : n.value || "未填寫",
+
+        "print-value"
+
+    );
+
+    n.oninput = () => {
+
+        f(n.value);
+
+        s.textContent =
+
+            t === "date"
+
+                ? roc(n.value)
+
+                : n.value || "未填寫";
+
+        dirty = true;
+
+    };
+
+    p.append(n, s);
+
+    return n;
+
+}
+
+function fields(id, a) {
+
+    $(id).replaceChildren();
+
+    for (let [k, l, t] of a) {
+
+        let p = el("label", l);
+
+        control(p, t, draft[k], v => {
+
+            draft[k] = v;
+
+            compare();
+
+        });
+
+        $(id).append(p);
+
+    }
+
+}
+
+
+/* ==================================
+   22. 開挖高程自動比對
+================================== */
+
+function compare() {
+
+    let a = String(
+        draft.designGL ?? ""
+    ).trim();
+
+    let b = String(
+        draft.actualGL ?? ""
+    ).trim();
+
+    let n = $("comparison");
+
+    n.className = "";
+
+    if (
+
+        !a ||
+
+        !b ||
+
+        !Number.isFinite(Number(a)) ||
+
+        !Number.isFinite(Number(b))
+
+    ) {
+
+        n.textContent = "尚未輸入完整高程";
+
+        return;
+
+    }
+
+    let d = (Number(b) - Number(a)) * 100;
+
+    n.textContent =
+
+        Math.abs(d) < 1e-8
+
+            ? "與設計高程一致"
+
+            : `${d < 0 ? "低於" : "高於"}設計面 ${
+                Number(Math.abs(d).toFixed(6))
+            } cm（須人工確認）`;
+
+    if (d < -1e-8) {
+
+        n.className = "bad";
+
+    }
+
+}
+
+
+/* ==================================
+   23. 新增及開啟抽查紀錄
+================================== */
+
+function openEditor(r) {
+
+    if (busy) return;
+
+    let date = today();
+
+    let prefix =
+
+        "EB03-" +
+
+        roc(date).replaceAll("/", "") +
+
+        "-";
+
+    let i = 1;
+
+    while (
+
+        records.some(x =>
+
+            x.number === prefix +
+
+            String(i).padStart(2, "0")
+
+        )
+
+    ) {
+
+        i++;
+
+    }
+
+    draft = r ? clone(r) : {
+
+        id:
+
+            Date.now() + "-" +
+
+            Math.random().toString(36).slice(2),
+
+        number:
+
+            prefix +
+
+            String(i).padStart(2, "0"),
+
+        date,
+
+        timing: "施工中",
+
+        items: Object.fromEntries(
+
+            Object.entries(groups).map(
+
+                ([g, a]) => [
+
+                    g,
+
+                    a.map(([name, standard]) => ({
+
+                        name,
+
+                        standard,
+
+                        actual: "",
+
+                        result: ""
+
+                    }))
+
+                ]
+
+            )
+
+        ),
+
+        photos: []
+
+    };
+
+    dirty = false;
+
+    phase = "全部";
+
+    document.body.classList.remove("preview");
+
+    $("previewBtn").textContent = "表格預覽";
+
+    $("history").hidden = true;
+
+    $("editor").hidden = false;
+
+    fields("fields", defs);
+
+    fields("excavation", excavation);
+
+    fields("review", review);
+
+    fields("signatures", [
+
+        ["sitePerson", "工地現場人員"],
+
+        ["inspector", "監造人員"]
+
+    ]);
+
+    rows();
+
+    photos();
+
+    compare();
+
+    scrollTo(0, 0);
+
+}
+
+
+/* ==================================
+   24. 抽查結果統計
+================================== */
+
+function summary() {
+
+    let a = Object.values(draft.items).flat();
+
+    $("stats").replaceChildren();
+
+    for (let [v, l, c] of [
+
+        ["○", "合格", "ok"],
+
+        ["×", "缺失", "bad"],
+
+        ["／", "不適用", ""],
+
+        ["", "未判定", ""]
+
+    ]) {
+
+        let p = el("div", l, "stat");
+
+        p.append(
+
+            el(
+
+                "strong",
+
+                a.filter(i => i.result === v).length,
+
+                c
+
+            )
+
+        );
+
+        $("stats").append(p);
+
+    }
+
+}
+
+
+/* ==================================
+   25. 施工前中後抽查表
+================================== */
+
+function rows() {
+
+    $("phases").replaceChildren();
+
+    for (let g of [
+
+        "全部",
+
+        ...Object.keys(groups)
+
+    ]) {
+
+        $("phases").append(
+
+            btn(g, () => {
+
+                phase = g;
+
+                rows();
+
+            }, phase === g)
+
+        );
+
+    }
+
+    $("rows").replaceChildren();
+
+    for (let [g, a] of Object.entries(draft.items)) {
+
+        let c =
+
+            phase === "全部" || phase === g
+
+                ? ""
+
+                : "filtered";
+
+        let r = el("tr", undefined, c);
+
+        let t = el("td", g, "phase");
+
+        t.colSpan = 4;
+
+        r.append(t);
+
+        $("rows").append(r);
+
+        a.forEach((i, j) => {
+
+            let r = el("tr", undefined, c);
+
+            r.append(
+
+                el("td", `${j + 1}. ${i.name}`)
+
+            );
+
+            for (let k of [
+
+                "standard",
+
+                "actual",
+
+                "result"
+
+            ]) {
+
+                let t = el("td");
+
+                control(
+
+                    t,
+
+                    k === "result"
+
+                        ? ["○", "×", "／"]
+
+                        : "textarea",
+
+                    i[k],
+
+                    v => {
+
+                        i[k] = v;
+
+                        summary();
+
+                    }
+
+                );
+
+                r.append(t);
+
+            }
+
+            $("rows").append(r);
+
+        });
+
+    }
+
+    summary();
+
+}
+
+
+/* ==================================
+   26. 施工照片管理
+================================== */
+
+function photos() {
+
+    $("photos").replaceChildren();
+
+    draft.photos.forEach((p, i) => {
+
+        let n = el("div", undefined, "photo");
+
+        let im = el("img");
+
+        im.src = p.src;
+
+        im.alt = "施工照片 " + (i + 1);
+
+        n.append(
+
+            el("p", im.alt),
+
+            im
+
+        );
+
+        control(
+
+            n,
+
+            "text",
+
+            p.note,
+
+            v => p.note = v
+
+        ).placeholder = "照片位置及說明";
+
+        let b = btn("移除照片", () => {
+
+            if (!busy) {
+
+                draft.photos.splice(i, 1);
+
+                dirty = true;
+
+                photos();
+
+            }
+
+        });
+
+        b.className = "no-print edit-only";
+
+        n.append(b);
+
+        $("photos").append(n);
+
+    });
+
+}
+
+
+/* ==================================
+   27. 照片上傳及自動壓縮
+================================== */
+
+$("photoInput").onchange = async e => {
+
+    if (busy) return;
+
+    busy = true;
+
+    try {
+
+        for (let f of e.target.files) {
+
+            if (!f.type.startsWith("image/")) {
+
+                continue;
+
+            }
+
+            let u = URL.createObjectURL(f);
+
+            try {
+
+                let im = new Image();
+
+                im.src = u;
+
+                await im.decode();
+
+                let s = Math.min(
+
+                    1,
+
+                    1600 / Math.max(
+                        im.width,
+                        im.height
+                    )
+
+                );
+
+                let c = document.createElement("canvas");
+
+                c.width = Math.max(
+                    1,
+                    Math.round(im.width * s)
+                );
+
+                c.height = Math.max(
+                    1,
+                    Math.round(im.height * s)
+                );
+
+                let ctx = c.getContext("2d");
+
+                ctx.fillStyle = "white";
+
+                ctx.fillRect(
+                    0, 0, c.width, c.height
+                );
+
+                ctx.drawImage(
+                    im, 0, 0, c.width, c.height
+                );
+
+                draft.photos.push({
+
+                    src: c.toDataURL(
+                        "image/jpeg", 0.8
+                    ),
+
+                    note: ""
+
+                });
+
+                dirty = true;
+
+            } catch (err) {
+
+                alert("照片無法讀取：" + f.name);
+
+            } finally {
+
+                URL.revokeObjectURL(u);
+
+            }
+
+        }
+
+        photos();
+
+    } finally {
+
+        busy = false;
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* ==================================
+   28. 新增及搜尋按鈕
+================================== */
+
+$("newBtn").onclick = () => openEditor();
+
+$("search").oninput = historyView;
+
+
+/* ==================================
+   29. 儲存抽查紀錄
+================================== */
+
+$("saveBtn").onclick = () => {
+
+    if (busy) {
+
+        return alert("照片處理中");
+
+    }
+
+    if (
+
+        !draft.date ||
+
+        !draft.number.trim() ||
+
+        !draft.number.startsWith("EB03-") ||
+
+        !String(draft.location || "").trim()
+
+    ) {
+
+        return alert(
+            "請填寫日期、EB03-編號及位置"
+        );
+
+    }
+
+    if (
+
+        records.some(r =>
+
+            r.id !== draft.id &&
+
+            r.number === draft.number
+
+        )
+
+    ) {
+
+        return alert("編號重複");
+
+    }
+
+    if (
+
+        Object.values(draft.items)
+
+            .flat()
+
+            .some(i => i.result === "×") &&
+
+        !confirm(
+            "有缺失，請確認改善追蹤。確定儲存？"
+        )
+
+    ) {
+
+        return;
+
+    }
+
+    if (persist([
+
+        ...records.filter(
+            r => r.id !== draft.id
+        ),
+
+        clone(draft)
+
+    ])) {
+
+        dirty = false;
+
+        alert("已儲存");
+
+    }
+
+};
+
+
+/* ==================================
+   30. 返回歷史紀錄
+================================== */
+
+$("closeBtn").onclick = () => {
+
+    if (
+
+        busy ||
+
+        dirty && !confirm("尚未儲存，確定返回？")
+
+    ) {
+
+        return;
+
+    }
+
+    dirty = false;
+
+    draft = null;
+
+    $("editor").hidden = true;
+
+    $("history").hidden = false;
+
+    historyView();
+
+};
+
+
+/* ==================================
+   31. A4表格預覽
+================================== */
+
+$("previewBtn").onclick = () => {
+
+    if (busy) return;
+
+    let p = document.body.classList.toggle(
+        "preview"
+    );
+
+    $("previewBtn").textContent =
+
+        p ? "返回編輯" : "表格預覽";
+
+    scrollTo(0, 0);
+
+};
+
+
+/* ==================================
+   32. PDF列印
+================================== */
+
+$("printBtn").onclick = async () => {
+
+    if (busy) return;
+
+    busy = true;
+
+    let old = document.title;
+
+    try {
+
+        await Promise.all(
+
+            [...$("photos").querySelectorAll("img")]
+
+                .map(i => i.decode())
+
+        );
+
+        await new Promise(r =>
+
+            requestAnimationFrame(() =>
+
+                requestAnimationFrame(r)
+
+            )
+
+        );
+
+        document.title =
+
+            draft.number + "_開挖作業抽查";
+
+        window.print();
+
+    } catch (e) {
+
+        alert("照片載入失敗，請確認照片");
+
+    } finally {
+
+        document.title = old;
+
+        busy = false;
+
+    }
+
+};
+
+
+/* ==================================
+   33. 匯出JSON備份
+================================== */
+
+$("exportBtn").onclick = () => {
+
+    let u = URL.createObjectURL(
+
+        new Blob(
+
+            [JSON.stringify(records, null, 2)],
+
+            {type: "application/json"}
+
+        )
+
+    );
+
+    let a = el("a");
+
+    a.href = u;
+
+    a.download =
+
+        "EB03_開挖備份_" + today() + ".json";
+
+    a.click();
+
+    setTimeout(() =>
+
+        URL.revokeObjectURL(u),
+
+        1000
+
+    );
+
+};
+
+
+/* ==================================
+   34. 匯入JSON備份
+================================== */
+
+$("importBtn").onclick = () =>
+
+    $("importFile").click();
+
+$("importFile").onchange = async e => {
+
+    try {
+
+        let f = e.target.files[0];
+
+        if (!f) return;
+
+        let a = JSON.parse(await f.text());
+
+        if (
+
+            !Array.isArray(a) ||
+
+            !a.every(valid)
+
+        ) {
+
+            throw Error();
+
+        }
+
+        if (confirm("匯入備份？相同ID將更新。")) {
+
+            let m = new Map(
+
+                records.map(r => [r.id, r])
+
+            );
+
+            a.forEach(r =>
+
+                m.set(r.id, r)
+
+            );
+
+            persist([...m.values()]);
+
+        }
+
+    } catch (err) {
+
+        alert("備份格式錯誤，未匯入");
+
+    } finally {
+
+        e.target.value = "";
+
+    }
+
+};
+
+
+/* ==================================
+   35. 防止未儲存離開
+================================== */
+
+window.addEventListener("beforeunload", e => {
+
+    if (dirty || busy) {
+
+        e.preventDefault();
+
+        e.returnValue = "";
+
+    }
+
+});
+
+
+/* ==================================
+   36. 啟動網頁
+================================== */
+
+historyView();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2870 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>監造管理平台｜估驗計價</title>
+
+<style>
+
+:root {
+    --navy: #17354e;
+    --blue: #43769b;
+    --bg: #edf2f6;
+    --line: #dce4eb;
+    --green: #247b59;
+    --amber: #a97821;
+    --text: #243b4d;
+    --muted: #687d8d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font: 14px/1.55 "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: var(--text);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   頁首
+========================= */
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 24px max(20px, calc((100% - 1400px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+header p {
+    margin: 4px 0 0;
+    color: #d3e1eb;
+}
+
+header a {
+    color: white;
+    border: 1px solid #7894a8;
+    border-radius: 7px;
+    padding: 8px 13px;
+    white-space: nowrap;
+}
+
+/* =========================
+   整體版面
+========================= */
+
+main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 22px 20px;
+}
+
+.main-container {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.card {
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 10px #17354e06;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+h3 {
+    font-size: 15px;
+    margin: 0 0 10px;
+}
+
+small, .muted {
+    color: var(--muted);
+}
+
+/* =========================
+   左側歷期計價選單
+========================= */
+
+.sidebar {
+    position: sticky;
+    top: 12px;
+}
+
+.menu-item {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    text-align: left;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+.menu-item:hover {
+    border-color: var(--blue);
+}
+
+.menu-item.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: white;
+}
+
+.menu-item.active small {
+    color: #d5e5f0;
+}
+
+.menu-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: bold;
+}
+
+.menu-date {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* =========================
+   上方計價統計卡片
+========================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat {
+    background: white;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--blue);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 23px;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+}
+
+.stat.green {
+    border-top-color: var(--green);
+}
+
+.stat.amber {
+    border-top-color: #d5a351;
+}
+
+/* =========================
+   計價進度
+========================= */
+
+.ratio {
+    background: #e8eef3;
+    height: 19px;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    margin: 10px 0;
+}
+
+.ratio div {
+    height: 100%;
+}
+
+.legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border-radius: 2px;
+    margin-right: 5px;
+}
+
+/* =========================
+   按鈕
+========================= */
+
+.btn {
+    border: 1px solid #c6d3de;
+    background: white;
+    color: var(--navy);
+    padding: 8px 12px;
+    border-radius: 7px;
+}
+
+.btn:hover {
+    background: #e9f0f7;
+}
+
+.primary {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+}
+
+.primary:hover {
+    background: #274964;
+}
+
+.danger {
+    color: #b44949;
+}
+
+/* =========================
+   分頁選單
+========================= */
+
+.tabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 0 0 15px;
+}
+
+.tabs button {
+    background: white;
+    border: 1px solid var(--line);
+    color: var(--navy);
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.tabs button.active {
+    background: var(--navy);
+    color: white;
+}
+
+.notice {
+    background: #fff6e4;
+    border: 1px solid #edd9ae;
+    color: #785b27;
+    padding: 11px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+/* =========================
+   計價表格
+========================= */
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+th, td {
+    padding: 10px 8px;
+    border: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+th {
+    background: #e7eff6;
+    color: #34546b;
+    white-space: nowrap;
+}
+
+td.num, th.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.group td {
+    background: #f1f5f8;
+    font-weight: bold;
+    color: #45667d;
+}
+
+.highlight td {
+    background: #fff3cd;
+}
+
+.total td {
+    font-weight: bold;
+    background: #e6eef5;
+}
+
+.pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: #e0f2e8;
+    color: var(--green);
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.pill.current {
+    background: #fff0c8;
+    color: var(--amber);
+}
+
+.pill.wait {
+    background: #edf1f5;
+    color: var(--muted);
+}
+
+/* =========================
+   本期基本資料
+========================= */
+
+.metadata {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 15px;
+}
+
+.metadata div {
+    background: #f6f8fa;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.metadata b {
+    display: block;
+}
+
+.timeline {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.timeline li {
+    margin: 8px 0;
+}
+
+/* =========================
+   新增估驗及查詢表單
+========================= */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.toolbar input,
+.toolbar select,
+.form input,
+.form select,
+.form textarea {
+    padding: 8px 10px;
+    border: 1px solid #c6d3de;
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+    width: 100%;
+}
+
+.toolbar input {
+    width: 220px;
+}
+
+.toolbar select {
+    width: auto;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.form label {
+    display: grid;
+    gap: 4px;
+    font-weight: bold;
+}
+
+.claimRows {
+    max-height: 340px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    margin: 12px 0;
+}
+
+.claimRows input {
+    width: 137px;
+    padding: 7px;
+    border: 1px solid #c6d3de;
+    border-radius: 5px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 22px;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 15px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   手機響應式版面
+========================= */
+
+@media (max-width: 1000px) {
+
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+    }
+
+    .periods {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+    }
+
+    .menu-item {
+        margin: 0;
+    }
+
+    .stat strong {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 580px) {
+
+    main {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .periods, .metadata, .form {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header {
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+}
+
+/* =========================
+   列印及 PDF
+========================= */
+
+@page {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+@media print {
+
+    body {
+        background: white;
+        font-size: 10px;
+    }
+
+    header {
+        background: white;
+        color: var(--navy);
+        border-bottom: 2px solid var(--navy);
+        padding: 5px 0;
+    }
+
+    header p {
+        color: var(--muted);
+    }
+
+    header a,
+    .sidebar,
+    .no-print,
+    #editor {
+        display: none !important;
+    }
+
+    main {
+        max-width: none;
+        padding: 8px 0;
+    }
+
+    .main-container {
+        display: block;
+    }
+
+    .card, .stat {
+        box-shadow: none;
+        padding: 8px;
+        margin-bottom: 8px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat strong {
+        font-size: 19px;
+    }
+
+    table {
+        font-size: 10px;
+    }
+
+    th, td {
+        padding: 5px;
+    }
+
+    .scroll {
+        overflow: visible;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr, .stat {
+        break-inside: avoid;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>估驗計價管理</h1>
+        <p>台北信友堂新建工程｜監造管理平台</p>
+    </div>
+
+    <a href="../index.html">返回首頁</a>
+
+</header>
+
+<main>
+
+<div class="main-container">
+
+    <!-- 左側歷期計價 -->
+
+    <aside class="sidebar card">
+
+        <div class="heading">
+            <h2>歷期估驗計價</h2>
+        </div>
+
+        <div id="periods" class="periods"></div>
+
+        <button
+            class="btn primary no-print"
+            id="add"
+            style="width:100%;margin-top:8px"
+        >
+            ＋ 新增計價期別
+        </button>
+
+    </aside>
+
+    <!-- 右側主要內容 -->
+
+    <section>
+
+        <div class="notice">
+            依第八期請款報告（2026/10/29）建檔，
+            金額均含 5% 營業稅。
+            歷期已請及本期請款不等同實際已撥款。
+        </div>
+
+<section class="card no-print" id="calendar-valuation-plan" style="margin-bottom:16px">
+ <div class="heading"><h2>預計估驗日期｜首頁行事曆</h2></div>
+ <div style="display:flex;flex-wrap:wrap;align-items:end;gap:10px">
+  <label>預計期別 <input type="number" id="calendar-plan-period" min="1" max="999" style="width:90px"></label>
+  <label>預計估驗日期 <input type="date" id="calendar-plan-date"></label>
+  <button type="button" id="calendar-plan-save" class="btn primary">儲存預計日期</button>
+  <button type="button" id="calendar-plan-clear" class="btn">取消此排程</button>
+ </div><p id="calendar-plan-status" class="muted">僅設定行事曆，不會修改請款日期或金額。</p>
+</section>
+        <!-- 統計卡片 -->
+
+        <div id="stats" class="stats"></div>
+
+        <!-- 計價進度條 -->
+
+        <section class="card">
+
+            <div class="heading">
+                <h2>合約計價進度</h2>
+                <strong id="progressText"></strong>
+            </div>
+
+            <div id="progress" class="ratio"></div>
+
+            <div class="legend">
+
+                <span>
+                    <i class="dot" style="background:#43769b"></i>
+                    前期累計
+                </span>
+
+                <span>
+                    <i class="dot" style="background:#d6a345"></i>
+                    本期計價
+                </span>
+
+                <span>
+                    <i class="dot" style="background:#e8eef3"></i>
+                    尚未計價
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- 新增及編輯計價 -->
+
+        <section class="card no-print" id="editor" hidden>
+
+            <div class="heading">
+
+                <h2 id="editTitle">新增估驗計價</h2>
+
+                <button class="btn" id="cancel">
+                    取消
+                </button>
+
+            </div>
+
+            <div class="form">
+
+                <label>
+                    請款日期
+                    <input type="date" id="claimDate" required>
+                </label>
+
+                <label>
+                    發票日期
+                    <input type="date" id="invoiceDate">
+                </label>
+
+                <label>
+                    發票號碼
+                    <input
+                        id="invoiceNo"
+                        placeholder="尚未開立可留空"
+                    >
+                </label>
+
+                <label>
+                    計價狀態
+
+                    <select id="claimStatus">
+                        <option>本期</option>
+                        <option>已請</option>
+                    </select>
+
+                </label>
+
+                <label style="grid-column:1/-1">
+                    備註
+                    <textarea id="claimNote" rows="2"></textarea>
+                </label>
+
+            </div>
+
+            <h3>選擇本期請款項目並填入金額（含稅）</h3>
+
+            <div class="claimRows">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>工項</th>
+                            <th class="num">可計價餘額</th>
+                            <th>本期請款金額</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="claimRows"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="heading">
+
+                <strong>
+                    本期合計：
+                    <span id="formTotal">NT$ 0</span>
+                </strong>
+
+                <button class="btn primary" id="save">
+                    儲存計價紀錄
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- 功能分頁 -->
+
+        <div class="tabs no-print" id="tabs">
+
+            <button data-tab="period" class="active">
+                本期請款報告
+            </button>
+
+            <button data-tab="history">
+                歷期請款總覽
+            </button>
+
+            <button data-tab="detail">
+                請款明細表
+            </button>
+
+            <button data-tab="evidence">
+                佐證資料
+            </button>
+
+        </div>
+
+        <!-- 主要內容面板 -->
+
+        <section class="card">
+
+            <div class="heading">
+
+                <h2 id="panelTitle"></h2>
+
+                <div class="toolbar no-print">
+
+                    <button class="btn" id="export">
+                        匯出 CSV
+                    </button>
+
+                    <button
+                        class="btn primary"
+                        onclick="window.print()"
+                    >
+                        列印／PDF
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="panel"></div>
+
+        </section>
+
+        <div class="footer">
+            估驗計價管理 V2.0｜本機新增紀錄請定期備份
+        </div>
+
+    </section>
+
+</div>
+
+</main>
+
+<script>
+
+/* ==========================================
+   01. 合約基本設定
+
+   資料來源：
+   信友堂第八期工程估驗款請款報告
+   2026/10/29
+
+   金額皆內含 5% 營業稅。
+========================================== */
+
+const CONTRACT = 532350000;
+
+const STEP = 10647000;
+
+const GROUPS = [
+
+    "訂金",
+    "地下結構工程",
+    "鋼構工程",
+    "地上結構工程",
+    "裝修及雜項工程"
+
+];
+
+
+/* ==========================================
+   02. 合約付款項目及金額
+========================================== */
+
+const milestones = [
+
+    // 一、訂金
+
+    ["A1", 0, "訂金", 53235000],
+
+
+    // 二、地下結構工程
+
+    ["B1", 1, "連續壁工程完成", 79852500],
+
+    ["B2", 1, "地下室出土完成", STEP],
+
+    ["B3", 1, "擋土安全措施完成", STEP],
+
+    ["B4", 1, "筏基頂版澆置完成", STEP],
+
+    ["B5", 1, "B3F 結構體澆置完成", STEP],
+
+    ["B6", 1, "B2F 結構體澆置完成", STEP],
+
+    ["B7", 1, "B1F 結構體澆置完成", STEP],
+
+
+    // 三、鋼構工程
+
+    ["C1", 2, "鋼構材料進廠查驗第一次", 21294000],
+
+    ["C2", 2, "鋼構材料進廠查驗第二次", STEP],
+
+    ["C3", 2, "鋼構材料進廠查驗第三次", STEP],
+
+    ["C4", 2, "鋼構材料加工完成", 31941000],
+
+    ["C5", 2, "鋼構現場組裝完成", STEP],
+
+
+    // 四、地上結構工程
+
+    ...Array.from(
+
+        {length: 9},
+
+        (_, i) => [
+
+            "D" + (i + 1),
+
+            3,
+
+            (i + 1) + "F 結構體澆置完成",
+
+            7985250
+
+        ]
+
+    ),
+
+    ["D10", 3, "9MF及RF 結構體澆置完成", 7985250],
+
+
+    // 五、裝修及雜項工程
+
+    ["E1", 4, "電梯進場安裝", STEP],
+
+    ["E2", 4, "窗戶安裝完成", STEP],
+
+    ["E3", 4, "防水工程完成", STEP],
+
+    ["E4", 4, "泥作工程完成", STEP],
+
+    ["E5", 4, "粉刷工程完成", STEP],
+
+    ["E6", 4, "外牆裝修工程完成", STEP],
+
+    ["E7", 4, "內牆裝修工程完成", STEP],
+
+    ["E8", 4, "平頂裝修工程完成", STEP],
+
+    ["E9", 4, "外牆欄杆、鋼構採光罩完成", STEP],
+
+    ["E10", 4, "空調工程完成", 15970500],
+
+    ["E11", 4, "機電消防工程完成", 21294000],
+
+    ["E12", 4, "使用執照掛件", STEP],
+
+    ["E13", 4, "取得使用執照及驗收完成", 26617500]
+
+].map(
+
+    ([id, group, name, limit]) => ({
+
+        id,
+        group,
+        name,
+        limit
+
+    })
+
+);
+
+const byId = Object.fromEntries(
+
+    milestones.map(m => [m.id, m])
+
+);
+
+
+/* ==========================================
+   03. 第一至第八期實際請款紀錄
+
+   格式：
+   期別、請款日期、發票日期、
+   發票號碼、付款工項ID、請款金額
+
+   請款日期與發票日期分開儲存。
+========================================== */
+
+const seed = [
+
+    [
+        1,
+        "2024-04-08",
+        "2024-04-08",
+        "XX01506460",
+        "A1",
+        53235000
+    ],
+
+    [
+        2,
+        "2025-09-04",
+        "2025-09-08",
+        "RT01619100",
+        "B1",
+        79852500
+    ],
+
+    [
+        3,
+        "2025-10-31",
+        "2025-10-31",
+        "RT01619112",
+        "C1",
+        21294000
+    ],
+
+    [
+        4,
+        "2026-01-05",
+        "2026-01-05",
+        "VT01561202",
+        "C2",
+        STEP
+    ],
+
+    [
+        5,
+        "2026-06-24",
+        "2026-06-24",
+        "ZX01639960",
+        "C3",
+        STEP
+    ],
+
+    [
+        6,
+        "2026-08-05",
+        "2026-08-06",
+        "CA01559953",
+        "B3",
+        STEP
+    ],
+
+    [
+        7,
+        "2026-08-27",
+        "2026-08-27",
+        "CA01559957",
+        "B2",
+        STEP
+    ],
+
+    [
+        8,
+        "2026-10-29",
+        "2026-10-29",
+        "EC01570453",
+        "B4",
+        STEP
+    ]
+
+].map(
+
+    ([no, date, invoiceDate, invoice, id, amount]) => ({
+
+        no,
+
+        date,
+
+        invoiceDate,
+
+        invoice,
+
+        status: no === 8 ? "本期" : "已請",
+
+        note: "",
+
+        claims: [
+            {
+                id,
+                amount
+            }
+        ]
+
+    })
+
+);
+
+
+/* ==========================================
+   04. 第八期施工及查驗佐證資料
+========================================== */
+
+const evidence = [
+
+    [
+        "2026-09-21",
+        "建築師、技師查驗"
+    ],
+
+    [
+        "2026-09-22",
+        "基礎大底澆置完成"
+    ],
+
+    [
+        "2026-10-07",
+        "基礎半牆澆置完成照片"
+    ],
+
+    [
+        "2026-10-19",
+        "筏基頂版鋼筋綁紮完成"
+    ],
+
+    [
+        "2026-10-23",
+        "水電配管及查驗"
+    ],
+
+    [
+        "2026-10-27",
+        "筏基頂版澆置完成"
+    ]
+
+];
+
+
+/* 原始 PDF 路徑
+   請將 PDF 放在 valuation.html 同一資料夾 */
+
+const PDF = "信友堂第八期計價-20261027(全).pdf";
+
+
+/* ==========================================
+   05. 基本工具及資料儲存
+========================================== */
+
+const KEY = "valuation_claims_v2";
+
+const $ = id => document.getElementById(id);
+
+const money = n => new Intl.NumberFormat(
+    "zh-TW"
+).format(n);
+
+const pct = (a, b = CONTRACT) => b
+
+    ? (a / b * 100).toFixed(2) + "%"
+
+    : "—";
+
+const esc = s => String(s ?? "").replace(
+
+    /[&<>"']/g,
+
+    c => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    }[c])
+
+);
+
+const roc = s => s
+
+    ? Number(s.slice(0, 4)) - 1911
+        + "/"
+        + s.slice(5, 7)
+        + "/"
+        + s.slice(8, 10)
+
+    : "—";
+
+const sum = list => list.reduce(
+
+    (a, b) => a + b,
+
+    0
+
+);
+
+const amount = r => sum(
+
+    r.claims.map(c => c.amount)
+
+);
+
+let extra = [];
+
+let readError = false;
+
+
+/* ==========================================
+   06. 檢核計價資料
+
+   防止超過合約工項金額
+   防止期別重複
+   防止請款順序錯誤
+========================================== */
+
+function valid(list) {
+
+    if (
+
+        !Array.isArray(list)
+
+        || list.some(
+            (r, i) => !r || r.no !== i + 9
+        )
+
+    ) return false;
+
+    const used = {};
+
+    let expected = 9;
+
+    let lastDate = seed.at(-1).date;
+
+    for (const r of seed.concat(list)) {
+
+        if (
+
+            !Number.isInteger(r.no)
+
+            || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)
+
+            || !Array.isArray(r.claims)
+
+            || !r.claims.length
+
+            || !["本期", "已請"].includes(r.status)
+
+        ) return false;
+
+        if (r.no > 8) {
+
+            if (
+
+                r.no !== expected++
+
+                || r.date < lastDate
+
+            ) return false;
+
+            lastDate = r.date;
+
+        }
+
+        const seen = new Set();
+
+        for (const c of r.claims) {
+
+            if (
+
+                !byId[c.id]
+
+                || seen.has(c.id)
+
+                || !Number.isSafeInteger(c.amount)
+
+                || c.amount <= 0
+
+            ) return false;
+
+            seen.add(c.id);
+
+            used[c.id] =
+
+                (used[c.id] || 0) + c.amount;
+
+            if (
+
+                used[c.id] > byId[c.id].limit
+
+            ) return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+/* 讀取第九期之後的新增資料 */
+
+try {
+
+    const saved = JSON.parse(
+
+        localStorage.getItem(KEY) || "[]"
+
+    );
+
+    if (!valid(saved)) throw Error();
+
+    extra = saved;
+
+} catch (e) {
+
+    readError = true;
+
+    alert(
+        "新增計價紀錄讀取失敗。原始前八期仍可查看，為防止覆寫，暫停儲存。"
+    );
+
+}
+
+const all = () => seed.concat(extra);
+
+let selected = all().at(-1).no;
+
+let tab = "period";
+
+let editing = null;
+
+
+/* ==========================================
+   07. 自動計價統計
+========================================== */
+
+function current() {
+
+    return all().find(
+
+        r => r.no === selected
+
+    );
+
+}
+
+function prior(no, id = null) {
+
+    return sum(
+
+        all()
+
+        .filter(r => r.no < no)
+
+        .flatMap(r => r.claims)
+
+        .filter(c => !id || c.id === id)
+
+        .map(c => c.amount)
+
+    );
+
+}
+
+function claimed(no, id) {
+
+    return sum(
+
+        all()
+
+        .filter(r => r.no <= no)
+
+        .flatMap(r => r.claims)
+
+        .filter(c => c.id === id)
+
+        .map(c => c.amount)
+
+    );
+
+}
+
+function names(r) {
+
+    return r.claims.map(
+
+        c => byId[c.id].name
+
+    ).join("、");
+
+}
+
+
+/* ==========================================
+   08. 標籤及表格工具
+========================================== */
+
+function statusBadge(s) {
+
+    return `
+
+        <span class="pill ${s === "本期" ? "current" : ""}">
+            ${esc(s)}
+        </span>
+
+    `;
+
+}
+
+function table(headers, body, foot = "") {
+
+    return `
+
+        <div class="scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        ${headers.map(
+                            h => `<th>${h}</th>`
+                        ).join("")}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                    ${body.join("")}
+                </tbody>
+
+                ${foot}
+
+            </table>
+
+        </div>
+
+    `;
+
+}
+
+const td = (s, num = false) =>
+
+    `<td ${num ? 'class="num"' : ""}>${s}</td>`;
+
+const row = (cells, cls = "") =>
+
+    `<tr class="${cls}">${cells.join("")}</tr>`;
+
+
+/* ==========================================
+   09. 渲染整體管理介面
+========================================== */
+
+function render() {
+
+    const r = current();
+
+    const before = prior(r.no);
+
+    const now = amount(r);
+
+    const cum = before + now;
+
+    const remaining = CONTRACT - cum;
+
+
+    /* 左側各期計價 */
+
+    $("periods").innerHTML = all()
+
+        .slice()
+
+        .reverse()
+
+        .map(p => `
+
+            <button
+
+                class="menu-item ${p.no === selected ? "active" : ""}"
+
+                data-no="${p.no}"
+
+            >
+
+                <div class="menu-title">
+
+                    <span>第 ${p.no} 期</span>
+
+                    <span>
+                        ${pct(prior(p.no) + amount(p))}
+                    </span>
+
+                </div>
+
+                <div class="menu-date">
+                    ${esc(names(p))}
+                </div>
+
+                <small>
+
+                    ${roc(p.date)}
+
+                    NT$ ${money(amount(p))}
+
+                </small>
+
+            </button>
+
+        `).join("");
+
+
+    $("periods").querySelectorAll("button")
+        .forEach(b => {
+
+            b.onclick = () => {
+
+                selected = Number(b.dataset.no);
+
+                tab = "period";
+
+                closeEditor();
+
+                render();
+
+            };
+
+        });
+
+
+    /* 上方六項資訊卡片 */
+
+    const cards = [
+
+        [
+            "合約總金額",
+            money(CONTRACT),
+            ""
+        ],
+
+        [
+            "前期累計計價",
+            money(before),
+            ""
+        ],
+
+        [
+            "本期請款金額",
+            money(now),
+            "amber"
+        ],
+
+        [
+            "累計計價金額",
+            money(cum),
+            "green"
+        ],
+
+        [
+            "尚未計價金額",
+            money(remaining),
+            ""
+        ],
+
+        [
+            "累計計價比例",
+            pct(cum),
+            "green"
+        ]
+
+    ];
+
+    $("stats").innerHTML = cards.map(
+
+        ([title, value, color]) => `
+
+            <div class="stat ${color}">
+
+                <small>${title}</small>
+
+                <strong>${value}</strong>
+
+            </div>
+
+        `
+
+    ).join("");
+
+
+    /* 合約計價進度 */
+
+    $("progressText").textContent = pct(cum);
+
+    $("progress").innerHTML = `
+
+        <div style="
+            background:#43769b;
+            width:${before / CONTRACT * 100}%
+        "></div>
+
+        <div style="
+            background:#d6a345;
+            width:${now / CONTRACT * 100}%
+        "></div>
+
+    `;
+
+
+    /* 更新分頁狀態 */
+
+    $("tabs").querySelectorAll("button")
+        .forEach(b => {
+
+            b.classList.toggle(
+
+                "active",
+
+                b.dataset.tab === tab
+
+            );
+
+        });
+
+
+    if (tab === "period") {
+
+        renderPeriod(r, before, now, cum);
+
+    } else if (tab === "history") {
+
+        renderHistory();
+
+    } else if (tab === "detail") {
+
+        renderDetail(r);
+
+    } else {
+
+        renderEvidence(r);
+
+    }
+
+}
+
+
+/* ==========================================
+   10. 本期請款報告
+========================================== */
+
+function renderPeriod(r, before, now, cum) {
+
+    $("panelTitle").textContent =
+
+        "第 " + r.no + " 期｜工程估驗款請款報告";
+
+
+    $("panel").innerHTML = `
+
+        <div class="metadata">
+
+            <div>
+                <small>請款日期</small>
+                <b>${roc(r.date)}</b>
+            </div>
+
+            <div>
+                <small>發票日期／號碼</small>
+                <b>
+                    ${roc(r.invoiceDate)}
+                    ${esc(r.invoice || "未填")}
+                </b>
+            </div>
+
+            <div>
+                <small>紀錄狀態</small>
+                ${statusBadge(r.status)}
+            </div>
+
+        </div>
+
+        <h3>本期請款項目</h3>
+
+        ${table(
+
+            [
+                "工項",
+                "合約額度",
+                "本期金額",
+                "本期占合約比例"
+            ],
+
+            r.claims.map(c => row([
+
+                td(esc(byId[c.id].name)),
+
+                td(money(byId[c.id].limit), true),
+
+                td(money(c.amount), true),
+
+                td(pct(c.amount), true)
+
+            ], "highlight")),
+
+            "<tfoot>" +
+
+            row([
+
+                td("合計"),
+
+                td(""),
+
+                td(money(now), true),
+
+                td(pct(now), true)
+
+            ], "total") +
+
+            "</tfoot>"
+
+        )}
+
+        <p class="muted">
+
+            本期請款金額：NT$ ${money(now)}；
+
+            前期累計：${money(before)}；
+
+            累計計價：${money(cum)}。
+
+        </p>
+
+        ${r.note ? `<p>${esc(r.note)}</p>` : ""}
+
+        ${
+
+            r.no > 8
+
+            ? `
+
+                <div class="toolbar no-print">
+
+                    <button id="editRecord" class="btn">
+                        編輯本期
+                    </button>
+
+                    ${
+
+                        r.no === all().at(-1).no
+
+                        ? `
+
+                            <button
+                                id="removeRecord"
+                                class="btn danger"
+                            >
+                                刪除本期
+                            </button>
+
+                        `
+
+                        : ""
+
+                    }
+
+                </div>
+
+            `
+
+            : ""
+
+        }
+
+    `;
+
+    if ($("editRecord")) {
+
+        $("editRecord").onclick =
+
+            () => openEditor(r);
+
+    }
+
+    if ($("removeRecord")) {
+
+        $("removeRecord").onclick = () => {
+
+            if (confirm("確定刪除最後一期新增紀錄？")) {
+
+                if (persist(
+
+                    extra.filter(p => p.no !== r.no)
+
+                )) {
+
+                    selected = all().at(-1).no;
+
+                    render();
+
+                }
+
+            }
+
+        };
+
+    }
+
+}
+
+
+/* ==========================================
+   11. 歷期請款總覽
+========================================== */
+
+function renderHistory() {
+
+    $("panelTitle").textContent =
+
+        "歷期工程估驗請款總覽";
+
+    const list = all();
+
+    const total = sum(
+
+        list.map(amount)
+
+    );
+
+    $("panel").innerHTML = table(
+
+        [
+            "期別",
+            "付款項目",
+            "請款日期",
+            "發票日期／號碼",
+            "本期金額",
+            "累計金額",
+            "累計比例",
+            "狀態"
+        ],
+
+        list.map(r => row([
+
+            td("第 " + r.no + " 期"),
+
+            td(esc(names(r))),
+
+            td(roc(r.date)),
+
+            td(
+
+                roc(r.invoiceDate)
+
+                + "<br>"
+
+                + esc(r.invoice || "—")
+
+            ),
+
+            td(money(amount(r)), true),
+
+            td(money(prior(r.no) + amount(r)), true),
+
+            td(pct(prior(r.no) + amount(r)), true),
+
+            td(statusBadge(r.status))
+
+        ], r.no === selected ? "highlight" : "")),
+
+        "<tfoot>" +
+
+        row([
+
+            td("合計"),
+
+            td(""),
+
+            td(""),
+
+            td(""),
+
+            td(money(total), true),
+
+            td(money(total), true),
+
+            td(pct(total), true),
+
+            td("")
+
+        ], "total") +
+
+        "</tfoot>"
+
+    );
+
+}
+
+
+/* ==========================================
+   12. 工程估驗詳細明細
+========================================== */
+
+function detailRows(r, group = "all", q = "") {
+
+    let rows = [];
+
+    let last = -1;
+
+    for (const m of milestones) {
+
+        if (
+
+            (
+                group !== "all"
+
+                && String(m.group) !== group
+
+            )
+
+            ||
+
+            (
+                q && !m.name.toLowerCase()
+                    .includes(q.toLowerCase())
+            )
+
+        ) continue;
+
+
+        /* 工程分類標題 */
+
+        if (m.group !== last) {
+
+            rows.push(`
+
+                <tr class="group">
+
+                    <td colspan="8">
+                        ${GROUPS[m.group]}
+                    </td>
+
+                </tr>
+
+            `);
+
+            last = m.group;
+
+        }
+
+
+        const p = prior(r.no, m.id);
+
+        const n = sum(
+
+            r.claims
+
+                .filter(c => c.id === m.id)
+
+                .map(c => c.amount)
+
+        );
+
+        const c = p + n;
+
+        rows.push(row([
+
+            td(esc(m.name)),
+
+            td(money(m.limit), true),
+
+            td(money(p), true),
+
+            td(money(n), true),
+
+            td(money(c), true),
+
+            td(pct(c, m.limit), true),
+
+            td(money(m.limit - c), true),
+
+            td(
+
+                c >= m.limit
+
+                    ? '<span class="pill">額度已計價</span>'
+
+                    : c
+
+                        ? '<span class="pill current">部分計價</span>'
+
+                        : '<span class="pill wait">尚未計價</span>'
+
+            )
+
+        ], n ? "highlight" : ""));
+
+    }
+
+    return rows.length
+
+        ? rows
+
+        : [
+
+            '<tr><td colspan="8" class="empty">無符合項目</td></tr>'
+
+        ];
+
+}
+
+
+/* ==========================================
+   13. 明細表篩選
+========================================== */
+
+function renderDetail(r) {
+
+    $("panelTitle").textContent =
+
+        "第 " + r.no + " 期｜工程估驗款請款明細表";
+
+    $("panel").innerHTML = `
+
+        <div class="toolbar no-print" style="margin-bottom:12px">
+
+            <select id="filterGroup">
+
+                <option value="all">
+                    全部工程分類
+                </option>
+
+                ${GROUPS.map(
+
+                    (g, i) => `
+
+                        <option value="${i}">
+                            ${g}
+                        </option>
+
+                    `
+
+                ).join("")}
+
+            </select>
+
+            <input
+                id="filterQuery"
+                placeholder="搜尋付款工項"
+            >
+
+        </div>
+
+        <p class="muted">
+
+            合約額度合計：
+
+            NT$ ${money(sum(milestones.map(m => m.limit)))}；
+
+            下方為截止所選期別的金額。
+
+        </p>
+
+        <div id="detailTable"></div>
+
+    `;
+
+
+    function update() {
+
+        const g = $("filterGroup").value;
+
+        const q = $("filterQuery").value.trim();
+
+        const subset = milestones.filter(
+
+            m => (
+
+                g === "all"
+
+                || String(m.group) === g
+
+            )
+
+            &&
+
+            (
+
+                !q
+
+                || m.name.toLowerCase()
+                    .includes(q.toLowerCase())
+
+            )
+
+        );
+
+        const limit = sum(
+
+            subset.map(m => m.limit)
+
+        );
+
+        const p = sum(
+
+            subset.map(m => prior(r.no, m.id))
+
+        );
+
+        const n = sum(
+
+            r.claims
+
+                .filter(c => subset.some(m => m.id === c.id))
+
+                .map(c => c.amount)
+
+        );
+
+
+        $("detailTable").innerHTML = table(
+
+            [
+                "付款工項",
+                "合約額度",
+                "前期計價",
+                "本期計價",
+                "累計計價",
+                "工項計價率",
+                "尚未計價",
+                "狀態"
+            ],
+
+            detailRows(r, g, q),
+
+            "<tfoot>" +
+
+            row([
+
+                td("篩選合計"),
+
+                td(money(limit), true),
+
+                td(money(p), true),
+
+                td(money(n), true),
+
+                td(money(p + n), true),
+
+                td(pct(p + n, limit), true),
+
+                td(money(limit - p - n), true),
+
+                td("")
+
+            ], "total") +
+
+            "</tfoot>"
+
+        );
+
+    }
+
+    $("filterGroup").onchange = update;
+
+    $("filterQuery").oninput = update;
+
+    update();
+
+}
+
+
+/* ==========================================
+   14. 施工查驗及佐證資料
+========================================== */
+
+function renderEvidence(r) {
+
+    $("panelTitle").textContent =
+
+        "第 " + r.no + " 期｜請款佐證資料";
+
+    $("panel").innerHTML =
+
+        r.no === 8
+
+        ? `
+
+            <h3>施工完成及查驗紀錄</h3>
+
+            <ol class="timeline">
+
+                ${evidence.map(([d, t]) => `
+
+                    <li>
+
+                        <b>${roc(d)}</b>
+
+                        ${esc(t)}
+
+                    </li>
+
+                `).join("")}
+
+            </ol>
+
+            <h3>應附資料</h3>
+
+            <ul>
+
+                <li>
+                    工程估驗款請款報告、總表與明細表
+                </li>
+
+                <li>
+                    附件一：相關請款憑證
+                </li>
+
+                <li>
+                    附件二：基礎版及第六層開挖勘驗證明、
+                    施工照片
+                </li>
+
+            </ul>
+
+            <a
+                class="btn primary"
+                href="${encodeURIComponent(PDF)}"
+                target="_blank"
+                rel="noopener"
+            >
+                開啟第八期原始 PDF
+            </a>
+
+            <p class="muted">
+
+                請將原始 PDF 放在估驗計價資料夾內，
+                檔名需一致。
+
+            </p>
+
+        `
+
+        : `
+
+            <p class="muted">
+
+                本期佐證檔案未提供。
+                請依實際請款資料另行補充。
+
+            </p>
+
+        `;
+
+}
+
+
+/* ==========================================
+   15. 本機資料儲存
+========================================== */
+
+function persist(next) {
+
+    if (readError) {
+
+        alert("讀取失敗，暫停儲存以保護原有資料。");
+
+        return false;
+
+    }
+
+    if (!valid(next)) {
+
+        alert("金額、期別或日期不符合資料檢核。");
+
+        return false;
+
+    }
+
+    try {
+
+        localStorage.setItem(
+
+            KEY,
+
+            JSON.stringify(next)
+
+        );
+
+        extra = next;
+
+        return true;
+
+    } catch (e) {
+
+        alert("儲存失敗，請確認瀏覽器儲存空間。");
+
+        return false;
+
+    }
+
+}
+
+
+/* ==========================================
+   16. 新增或編輯第九期之後的估驗
+========================================== */
+
+function openEditor(record = null) {
+
+    editing = record;
+
+    const no = record
+
+        ? record.no
+
+        : all().at(-1).no + 1;
+
+    $("editor").hidden = false;
+
+    $("editTitle").textContent =
+
+        (record ? "編輯" : "新增")
+
+        + "第 " + no + " 期計價";
+
+
+    $("claimDate").value =
+
+        record?.date
+
+        || new Date().toLocaleDateString("sv-SE");
+
+    $("invoiceDate").value =
+
+        record?.invoiceDate || "";
+
+    $("invoiceNo").value =
+
+        record?.invoice || "";
+
+    $("claimStatus").value =
+
+        record?.status || "本期";
+
+    $("claimNote").value =
+
+        record?.note || "";
+
+
+    /* 自動列出剩餘可計價的工項 */
+
+    $("claimRows").innerHTML = milestones.map(m => {
+
+        const used = sum(
+
+            all()
+
+            .filter(p => p.no !== record?.no)
+
+            .flatMap(p => p.claims)
+
+            .filter(c => c.id === m.id)
+
+            .map(c => c.amount)
+
+        );
+
+        const available = m.limit - used;
+
+        const existing = record?.claims.find(
+
+            c => c.id === m.id
+
+        )?.amount || 0;
+
+        if (available <= 0) return "";
+
+
+        return row([
+
+            td(esc(m.name)),
+
+            td(money(available), true),
+
+            td(`
+
+                <input
+
+                    type="number"
+
+                    min="0"
+
+                    max="${available}"
+
+                    step="1"
+
+                    value="${existing}"
+
+                    data-id="${m.id}"
+
+                >
+
+            `)
+
+        ]);
+
+    }).join("");
+
+
+    $("claimRows")
+        .querySelectorAll("input")
+        .forEach(i => {
+
+            i.oninput = formTotal;
+
+        });
+
+    formTotal();
+
+    $("editor").scrollIntoView({
+
+        behavior: "smooth"
+
+    });
+
+}
+
+
+/* 自動合計新增金額 */
+
+function formTotal() {
+
+    const values = [
+
+        ...$("claimRows").querySelectorAll("input")
+
+    ].map(
+
+        i => Number(i.value) || 0
+
+    );
+
+    $("formTotal").textContent =
+
+        "NT$ " + money(sum(values));
+
+}
+
+
+/* 關閉新增表單 */
+
+function closeEditor() {
+
+    $("editor").hidden = true;
+
+    editing = null;
+
+}
+
+
+/* ==========================================
+   17. 儲存新增計價紀錄
+========================================== */
+
+$("save").onclick = () => {
+
+    const inputs = [
+
+        ...$("claimRows").querySelectorAll("input")
+
+    ];
+
+    if (
+
+        inputs.some(i =>
+
+            !i.checkValidity()
+
+            || !Number.isSafeInteger(Number(i.value))
+
+        )
+
+    ) {
+
+        alert(
+            "請確認金額為非負整數，且不超過可請款餘額。"
+        );
+
+        return;
+
+    }
+
+    const claims = inputs
+
+        .filter(i => Number(i.value) > 0)
+
+        .map(i => ({
+
+            id: i.dataset.id,
+
+            amount: Number(i.value)
+
+        }));
+
+    if (!$("claimDate").value || !claims.length) {
+
+        alert("請輸入請款日期及至少一項請款金額。");
+
+        return;
+
+    }
+
+    const no = editing?.no
+
+        || all().at(-1).no + 1;
+
+    const r = {
+
+        no,
+
+        date: $("claimDate").value,
+
+        invoiceDate: $("invoiceDate").value,
+
+        invoice: $("invoiceNo").value.trim(),
+
+        status: $("claimStatus").value,
+
+        note: $("claimNote").value.trim(),
+
+        claims
+
+    };
+
+    const next = extra
+
+        .filter(p => p.no !== no)
+
+        .concat(r)
+
+        .sort((a, b) => a.no - b.no);
+
+    if (persist(next)) {
+
+        selected = no;
+
+        tab = "period";
+
+        closeEditor();
+
+        render();
+
+    }
+
+};
+
+
+/* ==========================================
+   18. 按鈕事件
+========================================== */
+
+$("add").onclick = () => openEditor();
+
+$("cancel").onclick = closeEditor;
+
+$("tabs").querySelectorAll("button")
+    .forEach(b => {
+
+        b.onclick = () => {
+
+            tab = b.dataset.tab;
+
+            render();
+
+        };
+
+    });
+
+
+/* ==========================================
+   19. CSV 匯出功能
+========================================== */
+
+$("export").onclick = () => {
+
+    const r = current();
+
+    let rows;
+
+    let filename;
+
+
+    if (tab === "history") {
+
+        filename = "歷期請款總覽";
+
+        rows = [
+
+            [
+                "期別",
+                "付款項目",
+                "請款日期",
+                "發票日期",
+                "發票號碼",
+                "本期金額",
+                "累計金額",
+                "累計比例",
+                "狀態"
+            ],
+
+            ...all().map(p => [
+
+                p.no,
+
+                names(p),
+
+                p.date,
+
+                p.invoiceDate,
+
+                p.invoice,
+
+                amount(p),
+
+                prior(p.no) + amount(p),
+
+                pct(prior(p.no) + amount(p)),
+
+                p.status
+
+            ])
+
+        ];
+
+    } else if (tab === "detail") {
+
+        filename = "第" + r.no + "期請款明細";
+
+        const g = $("filterGroup").value;
+
+        const q = $("filterQuery").value.trim();
+
+        rows = [
+
+            [
+                "工項",
+                "合約額度",
+                "前期計價",
+                "本期計價",
+                "累計計價",
+                "尚未計價"
+            ],
+
+            ...milestones.filter(m =>
+
+                (
+                    g === "all" || String(m.group) === g
+                )
+
+                &&
+
+                (
+                    !q || m.name.toLowerCase()
+                        .includes(q.toLowerCase())
+                )
+
+            ).map(m => {
+
+                const p = prior(r.no, m.id);
+
+                const n = sum(
+
+                    r.claims
+
+                        .filter(c => c.id === m.id)
+
+                        .map(c => c.amount)
+
+                );
+
+                return [
+
+                    m.name,
+
+                    m.limit,
+
+                    p,
+
+                    n,
+
+                    p + n,
+
+                    m.limit - p - n
+
+                ];
+
+            })
+
+        ];
+
+    } else if (tab === "evidence") {
+
+        filename = "第" + r.no + "期佐證資料";
+
+        rows = [
+
+            ["日期", "資料說明"],
+
+            ...(r.no === 8 ? evidence : [])
+
+        ];
+
+    } else {
+
+        filename = "第" + r.no + "期請款報告";
+
+        rows = [
+
+            [
+                "期別",
+                "請款日期",
+                "工項",
+                "合約額度",
+                "本期金額",
+                "發票號碼"
+            ],
+
+            ...r.claims.map(c => [
+
+                r.no,
+
+                r.date,
+
+                byId[c.id].name,
+
+                byId[c.id].limit,
+
+                c.amount,
+
+                r.invoice
+
+            ])
+
+        ];
+
+    }
+
+
+    const quote = v =>
+
+        '"' +
+
+        String(v ?? "")
+
+            .replace(/^[=+@-]/, "'$&")
+
+            .replace(/"/g, '""')
+
+        + '"';
+
+
+    const blob = new Blob(
+
+        [
+
+            "\uFEFF"
+
+            + rows.map(
+
+                a => a.map(quote).join(",")
+
+            ).join("\r\n")
+
+        ],
+
+        {
+
+            type: "text/csv;charset=utf-8"
+
+        }
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = filename + ".csv";
+
+    a.click();
+
+    setTimeout(
+
+        () => URL.revokeObjectURL(url),
+
+        1000
+
+    );
+
+};
+
+
+/* ==========================================
+   20. 初始化及金額核對
+========================================== */
+
+if (
+
+    sum(milestones.map(m => m.limit))
+
+        !== CONTRACT
+
+    ||
+
+    sum(seed.map(amount))
+
+        !== 207616500
+
+) {
+
+    alert("原始合約金額核對失敗。");
+
+}
+
+render();
+
+</script>
+
+<script>
+(()=>{
+"use strict";
+const KEY="supervision_calendar_plans_v1";
+function read(){const raw=localStorage.getItem(KEY);const p=raw===null?[]:JSON.parse(raw);if(!Array.isArray(p)||p.some(r=>!r||typeof r.id!=="string"||typeof r.type!=="string"||typeof r.title!=="string"||typeof r.date!=="string"))throw Error("排程資料格式異常");return p;}
+function write(id,item){const old=read();localStorage.setItem(KEY,JSON.stringify([...old.filter(r=>r.id!==id),...(item?[item]:[])]));}
+const $=id=>document.getElementById(id);
+function message(t){$("calendar-plan-status").textContent=t;}
+
+function id(){return "valuation:"+Number($("calendar-plan-period").value);}
+function show(){try{const p=read().find(x=>x.id===id());$("calendar-plan-date").value=p?.date||"";message(p?"已設定預計估驗日期｜與首頁連動":"尚未設定此期預計日期");}catch(e){message("讀取失敗："+e.message);}}
+$("calendar-plan-period").value=all().at(-1).no+1;
+$("calendar-plan-period").onchange=show;
+$("calendar-plan-save").onclick=()=>{const n=Number($("calendar-plan-period").value),date=$("calendar-plan-date").value;if(!Number.isInteger(n)||n<1||n>999||!date)return alert("請填期別及預計日期");try{write(id(),{id:id(),type:"valuation",date,title:"第"+n+"期預計估驗",note:"預計日期，非正式請款",done:false});show();}catch(e){message("儲存失敗："+e.message);}};
+$("calendar-plan-clear").onclick=()=>{if(confirm("取消此期預計估驗日期？不影響正式計價。"))try{write(id(),null);show();}catch(e){message(e.message);}};
+window.addEventListener("storage",e=>{if(e.key===KEY)show();});
+show();
+})();
+
+</script>
+</body>
+</html>

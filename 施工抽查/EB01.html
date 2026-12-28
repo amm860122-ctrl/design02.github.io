@@ -1,0 +1,1921 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EB01 統計抽查表</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #16354a;
+    --blue: #3d718e;
+    --green: #26795f;
+    --gold: #c49643;
+    --red: #b85252;
+    --line: #dbe2e7;
+}
+
+body {
+    margin: 0;
+    background: #edf2f5;
+    color: #243e50;
+    font: 15px/1.5 "Microsoft JhengHei", sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 22px 3%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+h1, h2, p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 26px;
+}
+
+h2 {
+    font-size: 17px;
+    margin-bottom: 13px;
+}
+
+header p {
+    font-size: 13px;
+    margin-top: 5px;
+    color: #d4e1e9;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+header a {
+    color: white;
+    border: 1px solid #7894a5;
+    padding: 9px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+main {
+    max-width: 1500px;
+    margin: auto;
+    padding: 22px 3%;
+}
+
+.panel, .metric {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.notice {
+    font-size: 13px;
+    background: #fff8e7;
+    border: 1px solid #ead9ac;
+    padding: 11px 14px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+}
+
+label {
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+select, input, button {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #ccd6dc;
+    border-radius: 6px;
+    background: white;
+    padding: 10px;
+}
+
+button {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+button:hover {
+    border-color: var(--blue);
+}
+
+.primary {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+}
+
+.grow {
+    flex: 1;
+    min-width: 180px;
+}
+
+.small {
+    font-size: 12px;
+    color: #617583;
+}
+
+.headline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 統計資訊卡 */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+}
+
+.metric {
+    border-top: 3px solid var(--blue);
+    padding: 14px 15px;
+}
+
+.metric:nth-child(2),
+.metric:nth-child(5),
+.metric:nth-child(6) {
+    border-top-color: var(--green);
+}
+
+.metric:nth-child(3) {
+    border-top-color: var(--gold);
+}
+
+.metric:nth-child(4) {
+    border-top-color: var(--red);
+}
+
+.metric span {
+    font-size: 12px;
+    color: #617583;
+}
+
+.metric strong {
+    display: block;
+    font-size: 27px;
+    font-weight: 600;
+    margin-top: 3px;
+}
+
+/* 統計圖表 */
+
+.charts {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 15px;
+}
+
+.legend {
+    display: flex;
+    gap: 13px;
+    font-size: 12px;
+    color: #617583;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 5px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 145px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+    margin: 11px 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.track {
+    height: 15px;
+    display: flex;
+    background: #eaf0f3;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-row.active {
+    font-weight: bold;
+}
+
+.bar-row:hover {
+    color: var(--blue);
+}
+
+.chart {
+    width: 100%;
+    display: block;
+}
+
+/* 統計表格 */
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+}
+
+th, td {
+    border-bottom: 1px solid #dbe2e7;
+    padding: 9px 7px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #eaf0f4;
+    color: var(--navy);
+}
+
+.num {
+    text-align: center;
+}
+
+.good {
+    color: #26795f;
+}
+
+.bad {
+    color: #b85252;
+}
+
+.wait {
+    color: #a16c24;
+}
+
+.muted {
+    color: #748591;
+}
+
+/* 資料串接狀態 */
+
+.source-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.source {
+    border: 1px solid var(--line);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+footer {
+    text-align: center;
+    color: #617583;
+    font-size: 12px;
+    margin: 10px;
+}
+
+/* 手機版 */
+
+@media (max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .charts {
+        grid-template-columns: 1fr;
+    }
+
+    .source-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .cards, .source-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bar-row {
+        grid-template-columns: 118px 1fr 36px;
+    }
+
+    .scroll table {
+        min-width: 740px;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+}
+
+/* =================================
+   A4 直向列印設定
+================================= */
+
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body {
+        background: white;
+        font-size: 10pt;
+        color: #000;
+    }
+
+    header {
+        background: white;
+        color: #16354a;
+        padding: 0 0 8px;
+        border-bottom: 2px solid #16354a;
+    }
+
+    header p {
+        color: #324d60;
+    }
+
+    h1 {
+        font-size: 19pt;
+    }
+
+    main {
+        max-width: none;
+        width: 100%;
+        padding: 10px 0;
+    }
+
+    .no-print,
+    button,
+    header a {
+        display: none !important;
+    }
+
+    .panel, .metric {
+        padding: 9px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        box-shadow: none;
+    }
+
+    .cards {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .metric strong {
+        font-size: 18pt;
+    }
+
+    .charts {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .charts .panel,
+    .cards,
+    .summary {
+        break-inside: avoid;
+    }
+
+    .bar-row {
+        grid-template-columns: 90px 1fr 28px;
+        gap: 4px;
+        font-size: 8pt;
+        margin: 6px 0;
+    }
+
+    .track {
+        height: 9px;
+    }
+
+    h2 {
+        font-size: 11pt;
+        margin-bottom: 7px;
+    }
+
+    .legend, .small, .notice {
+        font-size: 8pt;
+    }
+
+    .scroll {
+        overflow: visible;
+    }
+
+    .scroll table {
+        min-width: 0;
+        width: 100%;
+    }
+
+    table {
+        font-size: 8pt;
+    }
+
+    th, td {
+        padding: 5px 3px;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+
+    .source-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .source {
+        font-size: 8pt;
+        padding: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>EB01 統計抽查表</h1>
+        <p>信友堂工程｜監造品質管理</p>
+    </div>
+
+    <a href="../index.html">返回首頁</a>
+</header>
+
+<main>
+
+    <div class="notice" id="notice" role="status">
+        正在讀取 EB02～EB10 抽查資料…
+    </div>
+
+    <!-- 查詢篩選區 -->
+
+    <section class="panel">
+
+        <div class="headline">
+            <h2>抽查紀錄查詢</h2>
+            <span id="period" class="small"></span>
+        </div>
+
+        <div class="filters no-print">
+
+            <label>
+                年度
+                <select id="year"></select>
+            </label>
+
+            <label>
+                月份
+                <select id="month"></select>
+            </label>
+
+            <label>
+                抽查工項
+                <select id="type"></select>
+            </label>
+
+            <label class="grow">
+                關鍵字
+                <input id="search"
+                    placeholder="編號、日期、位置、缺失">
+            </label>
+
+            <button id="reset">重設篩選</button>
+            <button id="reload">重新讀取</button>
+            <button class="primary" id="print">
+                列印 / PDF
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- 六大統計資訊卡 -->
+
+    <div class="cards" id="cards"></div>
+
+    <!-- 統計圖表 -->
+
+    <div class="charts">
+
+        <section class="panel">
+
+            <h2>各工項抽查次數</h2>
+
+            <div class="legend">
+                <span>
+                    <i class="dot" style="background:#3d718e"></i>
+                    合格
+                </span>
+
+                <span>
+                    <i class="dot" style="background:#c49643"></i>
+                    有缺失
+                </span>
+
+                <span>
+                    <i class="dot" style="background:#9eafb9"></i>
+                    未判定／不適用
+                </span>
+            </div>
+
+            <div id="bars"></div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="headline">
+                <h2>年度抽查趨勢</h2>
+                <span class="small" id="trendLabel"></span>
+            </div>
+
+            <div class="legend">
+                <span>
+                    <i class="dot" style="background:#3d718e"></i>
+                    抽查次數
+                </span>
+
+                <span>
+                    <i class="dot" style="background:#c49643"></i>
+                    有缺失次數
+                </span>
+            </div>
+
+            <div id="trend"></div>
+
+            <p class="small">
+                依選定年度及工項統計各月，
+                不受月份與關鍵字影響。
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- 各工項統計明細 -->
+
+    <section class="panel summary">
+
+        <h2>各工項統計明細</h2>
+
+        <div class="scroll">
+
+            <table>
+
+                <colgroup>
+                    <col style="width:24%">
+                    <col span="6" style="width:12.66%">
+                </colgroup>
+
+                <thead>
+                    <tr>
+                        <th>工項</th>
+                        <th class="num">抽查</th>
+                        <th class="num">合格</th>
+                        <th class="num">有缺失</th>
+                        <th class="num">未判定*</th>
+                        <th class="num">待結案</th>
+                        <th class="num">合格率</th>
+                    </tr>
+                </thead>
+
+                <tbody id="summary"></tbody>
+
+            </table>
+
+        </div>
+
+        <p class="small">
+            *未判定含尚未填完、無適用項目及需確認的缺失備註。
+            合格率＝合格表數 ÷ 已判定表數（合格＋有缺失）。
+        </p>
+
+    </section>
+
+    <!-- 缺失改善追蹤 -->
+
+    <section class="panel">
+
+        <h2>缺失改善追蹤</h2>
+
+        <div class="scroll">
+
+            <table>
+
+                <colgroup>
+                    <col style="width:13%">
+                    <col style="width:21%">
+                    <col style="width:16%">
+                    <col style="width:31%">
+                    <col style="width:19%">
+                </colgroup>
+
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>抽查編號</th>
+                        <th>位置</th>
+                        <th>缺失內容</th>
+                        <th>改善狀態</th>
+                    </tr>
+                </thead>
+
+                <tbody id="defects"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- 逐筆抽查紀錄 -->
+
+    <section class="panel">
+
+        <h2>逐筆抽查紀錄</h2>
+
+        <div class="scroll">
+
+            <table>
+
+                <colgroup>
+                    <col style="width:13%">
+                    <col style="width:21%">
+                    <col style="width:17%">
+                    <col style="width:20%">
+                    <col style="width:14%">
+                    <col style="width:15%">
+                </colgroup>
+
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>抽查編號</th>
+                        <th>工項</th>
+                        <th>抽查位置</th>
+                        <th>抽查結果</th>
+                        <th>改善狀態</th>
+                    </tr>
+                </thead>
+
+                <tbody id="records"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- 資料串接狀態 -->
+
+    <section class="panel no-print">
+
+        <h2>資料串接狀態</h2>
+
+        <div class="source-grid" id="sources"></div>
+
+        <p class="small" style="margin-top:8px">
+            僅讀取同一網址、同一瀏覽器的本機資料，
+            不會新增、刪除或覆寫抽查紀錄。
+        </p>
+
+    </section>
+
+    <footer>
+        EB01｜信友堂工程監造抽查統計
+    </footer>
+
+</main>
+
+<script>
+
+"use strict";
+
+/* =================================
+   EB01 V2.1 正式資料串接設定
+================================= */
+
+const $ = id => document.getElementById(id);
+
+const modules = {
+    EB02: "職業安全衛生",
+    EB03: "開挖作業",
+    EB04: "安全支撐作業",
+    EB05: "安全觀測",
+    EB06: "接地工程",
+    EB07: "鋼筋抽查",
+    EB08: "基礎版工程",
+    EB09: "模板抽查",
+    EB10: "混凝土工程"
+};
+
+const codes = Object.keys(modules);
+
+const esc = v =>
+    String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+
+const clean = v => String(v ?? "").trim();
+
+const now = new Date();
+
+const currentYear = now.getFullYear() - 1911;
+const currentMonth = now.getMonth() + 1;
+
+let all = [];
+let sources = [];
+let invalid = 0;
+let refreshing = false;
+
+/* =================================
+   民國／西元日期統一轉換
+================================= */
+
+function parseDate(value) {
+
+    const m = clean(value).match(
+        /^(\d{2,4})[-/](\d{1,2})[-/](\d{1,2})$/
+    );
+
+    if (!m) return null;
+
+    let y = Number(m[1]);
+    let mo = Number(m[2]);
+    let d = Number(m[3]);
+
+    if (y < 1911) y += 1911;
+
+    const t = new Date(y, mo - 1, d);
+
+    if (
+        t.getFullYear() !== y ||
+        t.getMonth() !== mo - 1 ||
+        t.getDate() !== d
+    ) return null;
+
+    return {
+        year: y - 1911,
+        month: mo,
+        day: d,
+
+        text:
+            (y - 1911) + "/" +
+            String(mo).padStart(2, "0") + "/" +
+            String(d).padStart(2, "0"),
+
+        sort: y * 10000 + mo * 100 + d
+    };
+}
+
+/* =================================
+   統一 EB02～EB10 資料格式
+
+   EB02～EB08、EB10：LocalStorage
+   EB09：IndexedDB
+================================= */
+
+function normalize(code, r) {
+
+    const f = code === "EB09" ? r.fields : r;
+
+    const date = parseDate(f?.date);
+
+    if (!date) return null;
+
+    let items = code === "EB09"
+        ? r.checks
+        : Array.isArray(r.items)
+            ? r.items
+            : Object.values(r.items || {}).flat();
+
+    if (!Array.isArray(items)) {
+        items = [];
+    }
+
+    /* 合格項目 */
+
+    const pass = items.filter(i =>
+        ["○", "相符"].includes(i?.result)
+    );
+
+    /* 不合格項目 */
+
+    const fails = items.filter(i =>
+        ["×", "待改"].includes(i?.result)
+    );
+
+    /* 不適用項目 */
+
+    const na = items.filter(i =>
+        ["／", "/", "不適用"].includes(i?.result)
+    );
+
+    const unfinished =
+        items.length -
+        pass.length -
+        fails.length -
+        na.length;
+
+    const note = clean(f.defect);
+
+    const manual = note && ![
+        "無",
+        "無缺失",
+        "無缺失事項",
+        "無異常",
+        "-",
+        "—",
+        "不適用"
+    ].includes(note);
+
+    /* 判定抽查結果 */
+
+    const result = fails.length
+        ? "bad"
+        : unfinished || manual || !pass.length
+            ? "wait"
+            : "good";
+
+    /* 取得原始複查結果 */
+
+    const review = clean(
+        code === "EB09"
+            ? f.reviewStatus
+            : f.reviewResult
+    );
+
+    let closed = [
+        "已改善",
+        "已改善完成",
+        "已完成改善",
+        "已立即完成改善",
+        "複查合格"
+    ].includes(review);
+
+    /* EB02、EB08 的結案條件 */
+
+    if (["EB02", "EB08"].includes(code)) {
+
+        closed =
+            closed &&
+            !!clean(f.reviewDate) &&
+            !!clean(f.reviewPerson) &&
+            !!clean(f.improvement);
+    }
+
+    const details = fails.map((i, n) => {
+
+        const name =
+            clean(i.name || i.standard) ||
+            "抽查項目 " + (
+                i.standardId != null
+                    ? Number(i.standardId) + 1
+                    : i.id || n + 1
+            );
+
+        return name + (
+            clean(i.actual || i.note)
+                ? "：" + clean(i.actual || i.note)
+                : ""
+        );
+    });
+
+    if (manual && !details.includes(note)) {
+        details.push(note);
+    }
+
+    return {
+        code,
+        date,
+
+        number: clean(f.number) || "未填編號",
+
+        location:
+            clean(f.location || f.floor || f.layer) || "—",
+
+        result,
+        review,
+        closed: !!closed,
+        failCount: fails.length,
+        details,
+
+        tracking: clean(f.defectNumber),
+        improvement: clean(f.improvement)
+    };
+}
+
+/* =================================
+   讀取 EB02～EB08、EB10
+   LocalStorage 資料
+================================= */
+
+function readLocal(code) {
+
+    const raw = localStorage.getItem(
+        code + "_records_v1"
+    );
+
+    if (raw === null) return null;
+
+    const data = JSON.parse(raw);
+
+    if (!Array.isArray(data)) {
+        throw Error("資料格式錯誤");
+    }
+
+    return data;
+}
+
+/* =================================
+   EB09 模板抽查
+   IndexedDB 資料串接
+================================= */
+
+async function readEB09() {
+
+    const name = "supervision-EB09-v1";
+
+    if (!window.indexedDB) {
+        throw Error("不支援 IndexedDB");
+    }
+
+    if (typeof indexedDB.databases === "function") {
+
+        const dbs = await indexedDB.databases();
+
+        if (!dbs.some(d => d.name === name)) {
+            return null;
+        }
+    }
+
+    return new Promise((resolve, reject) => {
+
+        const req = indexedDB.open(name);
+
+        let missing = false;
+
+        req.onupgradeneeded = () => {
+
+            missing = true;
+
+            req.transaction.abort();
+        };
+
+        req.onerror = () =>
+            missing
+                ? resolve(null)
+                : reject(req.error);
+
+        req.onblocked = () =>
+            reject(Error("資料庫被鎖定"));
+
+        req.onsuccess = () => {
+
+            const db = req.result;
+
+            try {
+
+                if (!db.objectStoreNames.contains("records")) {
+                    throw Error("找不到 records");
+                }
+
+                const tx = db.transaction(
+                    "records",
+                    "readonly"
+                );
+
+                const q = tx
+                    .objectStore("records")
+                    .getAll();
+
+                q.onsuccess = () => {
+                    db.close();
+                    resolve(q.result);
+                };
+
+                q.onerror = () => {
+                    db.close();
+                    reject(q.error);
+                };
+
+                tx.onabort = () => {
+                    db.close();
+                    reject(tx.error || Error("讀取中斷"));
+                };
+
+            } catch (e) {
+
+                db.close();
+                reject(e);
+            }
+        };
+    });
+}
+
+/* =================================
+   自動讀取全部抽查紀錄
+================================= */
+
+async function refresh() {
+
+    if (refreshing) return;
+
+    refreshing = true;
+
+    $("reload").disabled = true;
+
+    try {
+
+        const results = await Promise.all(
+
+            codes.map(async code => {
+
+                try {
+
+                    const raw = code === "EB09"
+                        ? await readEB09()
+                        : readLocal(code);
+
+                    if (raw === null) {
+
+                        return {
+                            code,
+                            status: "missing",
+                            count: 0,
+                            rows: [],
+                            invalid: 0
+                        };
+                    }
+
+                    const rows = raw.map(r =>
+                        r && typeof r === "object"
+                            ? normalize(code, r)
+                            : null
+                    ).filter(Boolean);
+
+                    return {
+                        code,
+                        status: "ok",
+                        count: raw.length,
+                        rows,
+                        invalid: raw.length - rows.length
+                    };
+
+                } catch (e) {
+
+                    console.error(code, e);
+
+                    return {
+                        code,
+                        status: "error",
+                        count: 0,
+                        rows: [],
+                        invalid: 0
+                    };
+                }
+            })
+        );
+
+        sources = results;
+
+        all = results.flatMap(s => s.rows);
+
+        invalid = results.reduce(
+            (n, s) => n + s.invalid,
+            0
+        );
+
+        fillYears();
+
+        render();
+
+        const ok = sources.filter(
+            s => s.status === "ok"
+        ).length;
+
+        const missing = sources.filter(
+            s => s.status === "missing"
+        ).length;
+
+        const errors = 9 - ok - missing;
+
+        $("notice").textContent =
+            "本機真實資料｜已讀取 " +
+            ok + "/9 工項，共 " +
+            all.length + " 筆有效紀錄" +
+
+            (missing
+                ? "｜" + missing + " 工項尚無資料庫"
+                : "") +
+
+            (errors
+                ? "｜" + errors + " 工項讀取失敗"
+                : "") +
+
+            (invalid
+                ? "｜" + invalid + " 筆日期異常未納入"
+                : "") +
+
+            "｜" + new Date().toLocaleString("zh-TW");
+
+        /* 顯示各工項連動狀態 */
+
+        $("sources").innerHTML = sources.map(s => `
+
+            <div class="source">
+
+                <a href="${s.code}.html">
+                    ${s.code} ${modules[s.code]}
+                </a>
+
+                <span class="${
+                    s.status === "ok"
+                        ? "good"
+                        : s.status === "error"
+                            ? "bad"
+                            : "muted"
+                }">
+
+                    ${
+                        s.status === "ok"
+                            ? s.count + " 筆"
+                            : s.status === "missing"
+                                ? "未建立"
+                                : "讀取失敗"
+                    }
+
+                    ${s.invalid ? "（" + s.invalid + " 異常）" : ""}
+
+                </span>
+
+            </div>
+
+        `).join("");
+
+    } finally {
+
+        refreshing = false;
+
+        $("reload").disabled = false;
+    }
+}
+
+/* =================================
+   年度選單自動建立
+================================= */
+
+function fillYears() {
+
+    const old = $("year").value ||
+        String(currentYear);
+
+    const years = [...new Set([
+
+        115, 116, 117, 118,
+
+        currentYear,
+        currentYear + 1,
+
+        ...all.map(r => r.date.year)
+
+    ])].sort((a, b) => b - a);
+
+    $("year").innerHTML = years.map(y =>
+
+        '<option value="' + y + '">' +
+        y + ' 年</option>'
+
+    ).join("");
+
+    $("year").value =
+        years.includes(Number(old))
+            ? old
+            : String(currentYear);
+}
+
+/* =================================
+   統計計算公式
+================================= */
+
+function stats(rows) {
+
+    const good = rows.filter(
+        r => r.result === "good"
+    ).length;
+
+    const bad = rows.filter(
+        r => r.result === "bad"
+    ).length;
+
+    const closed = rows.filter(
+        r => r.result === "bad" && r.closed
+    ).length;
+
+    const defects = rows.reduce(
+        (n, r) => n + r.failCount,
+        0
+    );
+
+    return {
+
+        total: rows.length,
+        good,
+        bad,
+
+        wait: rows.length - good - bad,
+
+        closed,
+
+        open: bad - closed,
+
+        defects,
+
+        rate: good + bad
+            ? (100 * good / (good + bad)).toFixed(1) + "%"
+            : "—",
+
+        improved: bad
+            ? (100 * closed / bad).toFixed(1) + "%"
+            : "—"
+    };
+}
+
+function tableEmpty(n) {
+
+    return `
+        <tr>
+            <td colspan="${n}" class="muted">
+                目前沒有符合條件的紀錄
+            </td>
+        </tr>
+    `;
+}
+
+function reviewText(r) {
+
+    if (r.result !== "bad") return "—";
+
+    if (r.closed) return "已改善完成";
+
+    if ([
+        "已改善",
+        "已改善完成",
+        "已完成改善",
+        "已立即完成改善",
+        "複查合格"
+    ].includes(r.review)) {
+
+        return "結案資料未完整";
+    }
+
+    return r.review && r.review !== "無缺失"
+        ? r.review
+        : "待改善";
+}
+
+/* =================================
+   畫面與篩選結果更新
+================================= */
+
+function render() {
+
+    const y = Number($("year").value);
+
+    const m = Number($("month").value);
+
+    const type = $("type").value;
+
+    const search = $("search")
+        .value.trim().toLowerCase();
+
+    const annual = all.filter(r =>
+
+        r.date.year === y &&
+        (!type || r.code === type)
+    );
+
+    const rows = annual.filter(r =>
+
+        (!m || r.date.month === m) &&
+
+        (
+            !search ||
+
+            [
+                r.number,
+                r.date.text,
+                r.location,
+                r.code,
+                modules[r.code],
+                ...r.details,
+                r.tracking,
+                r.improvement,
+                r.review
+
+            ].join(" ").toLowerCase().includes(search)
+        )
+
+    ).sort((a, b) =>
+
+        b.date.sort - a.date.sort ||
+        a.number.localeCompare(b.number)
+    );
+
+    const a = stats(rows);
+
+    const scope = type || "全部工項";
+
+    const incomplete = sources.some(s =>
+
+        (!type || s.code === type) &&
+        (s.status !== "ok" || s.invalid)
+    );
+
+    $("period").textContent =
+
+        y + " 年 " +
+
+        (m ? m + " 月" : "全年度") +
+
+        "｜" + scope +
+
+        "｜" + a.total + " 筆" +
+
+        (search
+            ? "｜關鍵字：" + search
+            : "") +
+
+        (incomplete
+            ? "｜部分來源未建立或異常"
+            : "");
+
+    /* 六大統計卡片 */
+
+    const cards = [
+
+        ["抽查次數", a.total + " 次"],
+        ["抽查合格", a.good + " 次"],
+        ["缺失項次", a.defects + " 項"],
+        ["待結案表數", a.open + " 筆"],
+        ["抽查合格率", a.rate],
+        ["缺失改善率", a.improved]
+    ];
+
+    $("cards").innerHTML = cards.map(c => `
+
+        <div class="metric">
+            <span>${c[0]}</span>
+            <strong>${c[1]}</strong>
+        </div>
+
+    `).join("");
+
+    /* EB02～EB10 各工項統計 */
+
+    const groups = codes.map(code => ({
+
+        code,
+
+        ...stats(
+            rows.filter(r => r.code === code)
+        )
+    }));
+
+    const max = Math.max(
+
+        1,
+
+        ...groups.map(g => g.total)
+    );
+
+    $("bars").innerHTML = groups.map(g => `
+
+        <div
+            class="bar-row ${type === g.code ? "active" : ""}"
+            data-code="${g.code}"
+            role="button"
+            tabindex="0">
+
+            <span>
+                ${g.code} ${modules[g.code]}
+            </span>
+
+            <div class="track">
+
+                ${
+                    [
+                        [g.good, "#3d718e"],
+                        [g.bad, "#c49643"],
+                        [g.wait, "#9eafb9"]
+
+                    ].map(([n, c]) => `
+
+                        <div style="
+                            width:${100 * n / max}%;
+                            background:${c}">
+                        </div>
+
+                    `).join("")
+                }
+
+            </div>
+
+            <span class="num">
+
+                ${
+                    sources.find(s =>
+                        s.code === g.code
+                    )?.status === "ok"
+
+                        ? g.total
+                        : "—"
+                }
+
+            </span>
+
+        </div>
+
+    `).join("");
+
+    /* 點擊統計圖表即可篩選工項 */
+
+    $("bars").querySelectorAll(".bar-row")
+        .forEach(el => {
+
+            const choose = () => {
+
+                $("type").value =
+                    $("type").value === el.dataset.code
+                        ? ""
+                        : el.dataset.code;
+
+                render();
+            };
+
+            el.onclick = choose;
+
+            el.onkeydown = e => {
+
+                if (e.key === "Enter" || e.key === " ") {
+
+                    e.preventDefault();
+
+                    choose();
+                }
+            };
+        });
+
+    /* 各工項統計表格 */
+
+    $("summary").innerHTML = groups
+
+        .filter(g => !type || g.code === type)
+
+        .map(g => {
+
+            const ready = sources.find(
+                s => s.code === g.code
+            )?.status === "ok";
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <a href="${g.code}.html">
+                            ${g.code} ${modules[g.code]}
+                        </a>
+                    </td>
+
+                    ${
+                        [
+                            g.total,
+                            g.good,
+                            g.bad,
+                            g.wait,
+                            g.open,
+                            g.rate
+
+                        ].map(v => `
+
+                            <td class="num">
+                                ${ready ? v : "—"}
+                            </td>
+
+                        `).join("")
+                    }
+
+                </tr>
+            `;
+        }).join("");
+
+    /* 缺失改善追蹤紀錄 */
+
+    const defects = rows.filter(
+        r => r.failCount || r.details.length
+    );
+
+    $("defects").innerHTML = defects.map(r => `
+
+        <tr>
+
+            <td>${r.date.text}</td>
+
+            <td>${esc(r.number)}</td>
+
+            <td>${esc(r.location)}</td>
+
+            <td>
+
+                ${r.details.map(esc).join("；")}
+
+                ${
+                    r.tracking
+                        ? "；追蹤編號：" + esc(r.tracking)
+                        : ""
+                }
+
+            </td>
+
+            <td class="${r.closed ? "good" : "bad"}">
+
+                ${
+                    esc(
+                        r.failCount
+                            ? reviewText(r)
+                            : "備註待確認"
+                    )
+                }
+
+            </td>
+
+        </tr>
+
+    `).join("") || tableEmpty(5);
+
+    /* 完整抽查紀錄 */
+
+    $("records").innerHTML = rows.map(r => `
+
+        <tr>
+
+            <td>${r.date.text}</td>
+
+            <td>${esc(r.number)}</td>
+
+            <td>${r.code} ${modules[r.code]}</td>
+
+            <td>${esc(r.location)}</td>
+
+            <td class="${r.result}">
+
+                ${
+                    {
+                        good: "合格",
+                        bad: "有缺失",
+                        wait: "未判定"
+
+                    }[r.result]
+                }
+
+            </td>
+
+            <td>${esc(reviewText(r))}</td>
+
+        </tr>
+
+    `).join("") || tableEmpty(6);
+
+    $("trendLabel").textContent = y + " 年";
+
+    drawTrend(annual);
+}
+
+/* =================================
+   年度抽查趨勢折線圖
+================================= */
+
+function drawTrend(rows) {
+
+    const months = Array.from(
+
+        { length: 12 },
+
+        (_, i) => stats(
+            rows.filter(r => r.date.month === i + 1)
+        )
+    );
+
+    const max = Math.max(
+
+        4,
+
+        Math.ceil(
+            Math.max(...months.map(a => a.total)) / 4
+        ) * 4
+    );
+
+    const x = i => 42 + i * 43.2;
+
+    const y = v => 210 - v / max * 180;
+
+    let svg = `
+        <svg
+            class="chart"
+            viewBox="0 0 540 245"
+            role="img"
+            aria-label="各月抽查次數與有缺失次數">
+    `;
+
+    /* 水平格線 */
+
+    for (let i = 0; i <= 4; i++) {
+
+        const v = max * i / 4;
+
+        const py = y(v);
+
+        svg += `
+
+            <line
+                x1="42"
+                y1="${py}"
+                x2="520"
+                y2="${py}"
+                stroke="#e2e7ea"
+            />
+
+            <text
+                x="35"
+                y="${py + 4}"
+                text-anchor="end"
+                fill="#617583"
+                font-size="12">
+
+                ${v}
+
+            </text>
+        `;
+    }
+
+    /* 月份標示 */
+
+    months.forEach((_, i) => {
+
+        svg += `
+
+            <text
+                x="${x(i)}"
+                y="230"
+                text-anchor="middle"
+                font-size="12"
+                fill="#617583">
+
+                ${i + 1}月
+
+            </text>
+        `;
+    });
+
+    /* 抽查次數及缺失次數 */
+
+    for (const [key, color] of [
+
+        ["total", "#3d718e"],
+
+        ["bad", "#c49643"]
+
+    ]) {
+
+        svg += `
+
+            <polyline
+
+                fill="none"
+
+                stroke="${color}"
+
+                stroke-width="2.5"
+
+                points="${
+                    months.map((a, i) =>
+                        x(i) + "," + y(a[key])
+                    ).join(" ")
+                }"
+            />
+        `;
+
+        months.forEach((a, i) => {
+
+            svg += `
+
+                <circle
+
+                    cx="${x(i)}"
+
+                    cy="${y(a[key])}"
+
+                    r="3.5"
+
+                    fill="${color}">
+
+                    <title>
+                        ${i + 1}月：${a[key]} 次
+                    </title>
+
+                </circle>
+            `;
+        });
+    }
+
+    $("trend").innerHTML = svg + "</svg>";
+}
+
+/* =================================
+   初始化月份與工項選單
+================================= */
+
+$("month").innerHTML =
+
+    '<option value="">全部月份</option>' +
+
+    Array.from(
+        { length: 12 },
+        (_, i) => `
+
+            <option value="${i + 1}">
+                ${i + 1} 月
+            </option>
+
+        `
+    ).join("");
+
+$("month").value = String(currentMonth);
+
+$("type").innerHTML =
+
+    '<option value="">全部工項</option>' +
+
+    codes.map(c => `
+
+        <option value="${c}">
+            ${c} ${modules[c]}
+        </option>
+
+    `).join("");
+
+/* =================================
+   篩選與按鈕事件
+================================= */
+
+["year", "month", "type"].forEach(id => {
+
+    $(id).onchange = render;
+});
+
+$("search").oninput = render;
+
+$("reset").onclick = () => {
+
+    $("year").value = String(currentYear);
+
+    $("month").value = String(currentMonth);
+
+    $("type").value = "";
+
+    $("search").value = "";
+
+    render();
+};
+
+$("reload").onclick = refresh;
+
+/* 列印前重新讀取最新資料 */
+
+$("print").onclick = async () => {
+
+    await refresh();
+
+    window.print();
+};
+
+/* =================================
+   自動資料連動機制
+================================= */
+
+/* 偵測其他分頁 LocalStorage 資料更新 */
+
+window.addEventListener("storage", e => {
+
+    if (
+
+        e.key === null ||
+
+        codes.some(c =>
+            e.key === c + "_records_v1"
+        )
+
+    ) {
+
+        refresh();
+    }
+});
+
+/* 返回 EB01 時自動更新 */
+
+window.addEventListener("focus", refresh);
+
+window.addEventListener("pageshow", refresh);
+
+document.addEventListener(
+
+    "visibilitychange",
+
+    () => {
+
+        if (!document.hidden) {
+
+            refresh();
+        }
+    }
+);
+
+/* 每 30 秒自動讀取最新資料
+   包含 EB09 IndexedDB */
+
+setInterval(() => {
+
+    if (!document.hidden) {
+
+        refresh();
+    }
+
+}, 30000);
+
+/* 網頁首次開啟 */
+
+refresh();
+
+</script>
+
+</body>
+</html>

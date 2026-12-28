@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料查驗管理｜信友堂工程</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#243e50;font:14px/1.55 "Microsoft JhengHei",sans-serif}
+header{background:#16354a;color:#fff;padding:20px 3%;display:flex;justify-content:space-between;align-items:center;gap:12px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px;margin-bottom:12px}header p{color:#d4e1e9;font-size:13px}a{color:#306f9d;text-decoration:none}header a{color:#fff;border:1px solid #7894a5;border-radius:7px;padding:8px 12px}
+main{max-width:1580px;margin:auto;padding:20px 3%}.panel,.metric{background:white;border:1px solid #dae3e9;border-radius:10px;padding:16px;margin-bottom:15px}.notice{background:#fff7e4;border:1px solid #ead9ac;border-radius:8px;padding:10px 13px;margin-bottom:15px}.small{font-size:12px;color:#647789}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.metric{border-top:3px solid #3d718e}.metric:nth-child(2){border-color:#c49643 #dae3e9 #dae3e9}.metric:nth-child(3){border-color:#b85252 #dae3e9 #dae3e9}.metric:nth-child(4){border-color:#26795f #dae3e9 #dae3e9}.metric strong{display:block;font-size:26px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:13px}input,select,textarea,button{font:inherit;color:inherit;background:white;border:1px solid #ccd6dc;border-radius:6px;padding:9px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{border-color:#3981b0}.primary,.selected{background:#16354a;color:white;border-color:#16354a}.danger{color:#b85252}.grow{flex:1;min-width:150px}
+.categories{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.categories button{min-width:125px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{padding:9px 7px;border-bottom:1px solid #dce4ea;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf0f4;white-space:nowrap}td{min-width:85px}.badge{display:inline-block;white-space:nowrap;border-radius:4px;padding:3px 6px;background:#e7eff7;color:#28618c}.bad{background:#fbe8e8;color:#a93434}.warn{background:#fff1d4;color:#906019}.good{background:#e0f3e8;color:#26795f}.muted{background:#eef1f4;color:#617583}
+dialog{border:1px solid #cbd5df;border-radius:12px;width:min(780px,95vw);padding:20px;color:#243e50;max-height:90vh}dialog::backdrop{background:#142e4380}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.older{margin:8px 0}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}table{min-width:940px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
+@page{size:A4 portrait;margin:10mm}
+@media print{body{background:white;font-size:9pt}header{background:white;color:#16354a;padding:0 0 8px;border-bottom:2px solid #16354a}header p{color:#243e50}header a,.no-print,dialog{display:none!important}main{padding:10px 0}.cards{grid-template-columns:repeat(5,1fr);gap:4px}.metric,.panel{padding:7px;margin-bottom:8px}.metric strong{font-size:15pt}.metric span,.small{font-size:8pt}table{table-layout:fixed;min-width:0;font-size:7.5pt}th,td{padding:4px 2px;min-width:0;white-space:normal}.badge{white-space:normal;padding:2px}.scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div><h1>材料查驗及試驗追蹤管理</h1><p>信友堂新建工程｜材料管理</p></div><a href="../index.html">返回首頁</a></header>
+<main>
+<div id="notice" class="notice" role="status">讀取中…</div>
+<div class="cards" id="cards"></div>
+<section class="panel">
+<h2>材料查驗分類</h2>
+<div class="categories no-print" id="categories"></div>
+<div class="filters no-print">
+<label>年度<select id="year"></select></label>
+<label>月份<select id="month"></select></label>
+<label>狀態<select id="filter"><option value="">全部狀態</option><option value="open">待查驗／待排程</option><option value="soon">近期／逾期</option><option value="files">電子檔待留存</option></select></label>
+<label class="grow">關鍵字<input id="search" placeholder="工項、樓層、節次、抽查內容"></label>
+<label>提前提醒天數<input id="days" type="number" min="1" max="60" value="7" style="width:95px"></label>
+<button id="reset">重設</button><button id="add" class="primary">＋ 新增查驗</button>
+<button id="export">匯出備份</button><button id="import">匯入備份</button><input type="file" id="file" accept=".json,application/json" hidden><button id="print">列印 / PDF</button>
+</div>
+<p id="scope" class="small"></p>
+</section>
+<section class="panel"><h2>材料查驗清單</h2><div class="scroll"><table>
+<colgroup><col style="width:13%"><col style="width:16%"><col style="width:13%"><col style="width:12%"><col style="width:18%"><col style="width:12%"><col style="width:10%"><col class="no-print" style="width:6%"></colgroup>
+<thead><tr><th>編號／類別</th><th>位置／抽查項目</th><th>預計／實際日期</th><th>抽查狀態</th><th>抽查情形／結果</th><th>電子檔回傳／歸檔</th><th>檔案位置／備註</th><th class="no-print">操作</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel no-print"><details><summary>原始歷史紀錄（唯讀保留）</summary><p class="small">原材料頁全部資料均保留，含未轉入查驗清單的會議事項與原始描述。原文不代表目前已核實的查驗結果。</p><div id="history"></div></details></section>
+</main>
+<dialog id="editor"><form id="form"><h2 id="editorTitle">新增查驗</h2><div class="formgrid">
+<label>材料類別（可輸入自訂類別）<input id="category" list="categoryList" required><datalist id="categoryList"></datalist></label>
+<label>抽查位置／樓層／節次<input id="location" list="locationList" placeholder="筏基、B3F、第一節等"><datalist id="locationList"><option>筏基</option><option>地下第三層</option><option>地下第二層</option><option>地下一層</option><option>第一節</option><option>第二節</option><option>第三節</option><option>第四節</option><option>第五節</option></datalist></label>
+<label class="wide">抽查項目（必填）<input id="item" required></label>
+<label>預計抽查日期<input id="planned" type="date"></label><label>實際抽查日期<input id="actual" type="date"></label>
+<label>抽查狀態<select id="status"></select></label><label>抽查結果<select id="result"></select></label>
+<label class="wide">實際抽查情形<textarea id="detail" rows="3"></textarea></label>
+<label>電子檔是否回傳<select id="returned"></select></label><label>電子檔是否歸檔<select id="archived"></select></label>
+<label class="wide">電子檔位置（檔名、資料夾路徑或連結）<input id="fileRef" placeholder="例如：材料管理/報告/檔名.pdf"></label>
+<label class="wide">備註<textarea id="note" rows="2"></textarea></label>
+</div><div class="actions"><button type="button" id="cancel">取消</button><button class="primary" type="submit">儲存查驗</button></div></form></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="material_inspection_records_v1", DAYS="material_reminder_days_v1";
+const baseCategories=["混凝土灌漿","鋼筋取樣","鋼構抽查","機電配電箱","機電材料"];
+const statuses=["待排程","待查驗","待複查","待核對","已查驗","原紀錄已辦結"];
+const results=["未判定","合格","不合格","原紀錄未載"];
+const returnStates=["未回傳","已回傳","未確認"], archiveStates=["未歸檔","已歸檔","未確認"];
+const fields=["category","location","item","planned","actual","status","result","detail","returned","archived","fileRef","note"];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dateValid(v){if(v==="")return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===v;}
+function diff(v){return (Date.parse(v+"T00:00:00Z")-Date.parse(today()+"T00:00:00Z"))/86400000;}
+function roc(v){return v?(Number(v.slice(0,4))-1911)+"/"+v.slice(5,7)+"/"+v.slice(8,10):"未排定";}
+const open=r=>!["已查驗","原紀錄已辦結"].includes(r.status)||r.result==="不合格";
+const filesPending=r=>!open(r)&&(r.returned!=="已回傳"||r.archived!=="已歸檔");
+const late=r=>open(r)&&!!r.planned&&diff(r.planned)<0;
+const soon=r=>open(r)&&!!r.planned&&diff(r.planned)>=0&&diff(r.planned)<=days;
+const legacy={"65":{"title":"待辦事項(3)","date":"115/09/04","location":"工務所會議室","progress":"初期作業","milestone":"117/08/16 (修訂後基準)","highlights":["收集住戶變更需求與相關切結書。"],"rows":[{"id":"01","item":"陽台改落地門","content":"初步收集住戶變更需求與切結書。","status":"已辦結"}]},"66":{"title":"待辦事項(2)","date":"115/09/11","location":"工務所會議室","progress":"進度順利","milestone":"117/08/16 (修訂後基準)","highlights":["審查陽台變更落地門之結構安全。"],"rows":[{"id":"01","item":"陽台改落地門","content":"住戶變更陽台為落地門之結構安全性評估已核准。","status":"已辦結"}]},"67":{"title":"機電材料進場-閥類","date":"115/10/27","location":"工務所會議室","progress":"進度穩定","milestone":"117/08/16 (修訂後基準)","highlights":["完成消防與弱電管線二階段協調。"],"rows":[{"id":"預計10/29","item":"4\"開門凡而：1組：東光、富山、奕華","content":"六至九樓原W5高窗統一變更為落地門，共增加12處。","status":"已辦結"},{"id":"02","item":"3\"水錘吸收器1組","content":"預留五處接地，採銅線並以塑膠管包覆，避免與鋼筋碰撞。","status":"已辦結"},{"id":"03","item":"3\"減壓閥1組","content":"因原設計容量不足，決議將回填區調整為消防水池，底版厚度增加至50cm，須納入竣工圖修正。","status":"已辦結"},{"id":"04","item":"3\"緩衝逆止閥2組","content":"第一、二節鋼構焊道UT非破壞檢測已完成。","status":"已辦結"},{"id":"05","item":"3\"閘門凡而2組","content":"B3活動隔間區域共設置五處HDMI設備與出口點位，迴路控制採二線式配置，水電承包須確認方案並提供施工圖。","status":"追蹤中"}]},"68":{"title":"鋼筋取樣","date":"115/10/02","location":"工地會議室","progress":"進度正常 配合機電作業","milestone":"117/08/16 (修訂後基準)","highlights":["各樓層機電穿孔已全面複核。","地下室外牆防水層加強檢驗。"],"rows":[{"id":"10/20","item":"B3鋼筋取樣","content":"等候紙本留存","status":"追蹤中"},{"id":"02","item":"流出抑制","content":"這週送件，預計11月份中旬完成審查。","status":"追蹤中"},{"id":"03","item":"插座配置原則","content":"牆面一般插座高度：無櫃體處設為30 公分；","status":"已辦結"},{"id":"04","item":"給排水配置原則","content":"各樓層洗手間增設地排求；地排型式選用具防蟲功能之按壓式。；","status":"已辦結"},{"id":"03","item":"自來水與電力申請案件","content":"正進入程序追蹤階段。","status":"追蹤中"}]},"69":{"title":"混凝土追蹤記錄","date":"115/10","location":"工地會議室","progress":"當月常態檢討 ","milestone":"117/08/16 (修訂後基準)","highlights":["電擊紀錄器與故障監視器經業主及建築師確認取消。","預計 10/23 進行 B3F 版澆置並申請計價。"],"rows":[{"id":"10/27","item":"混凝土灌漿-預計11/24取樣","content":"預計11/24取樣。","status":"追蹤中"},{"id":"10/07","item":"混凝土灌漿-預計11/4取樣","content":"-預計11/4取樣","status":"已辦結"},{"id":"9/22","item":"混凝土灌漿-預計10/20取樣","content":"10/20已經查驗，等待紙本留存","status":"追蹤中"},{"id":"9/12","item":"混凝土灌漿-預計10/10取樣","content":"-預計10/10取樣","status":"已辦結"}]}};
+function make(id,category,item,location="",planned="",actual="",status="待排程",detail="",note=""){
+ return {id,number:"MT-"+id,category,location,item,planned,actual,status,result:status==="原紀錄已辦結"||status==="已查驗"?"原紀錄未載":"未判定",detail,returned:id.startsWith("H")?"未確認":"未回傳",archived:id.startsWith("H")?"未確認":"未歸檔",fileRef:"",note};
+}
+const seed=[
+ make("H01","混凝土灌漿","混凝土灌漿／取樣","","2026-11-24","","待查驗","預計11/24取樣。","原記錄10/27，原文追蹤中；實際日期及位置未載。"),
+ make("H02","混凝土灌漿","混凝土灌漿／取樣","","2026-11-04","","原紀錄已辦結","-預計11/4取樣","原記錄10/07；實際日期、結果及電子檔未載。"),
+ make("H03","混凝土灌漿","混凝土灌漿／取樣","","2026-10-20","2026-10-20","已查驗","10/20已經查驗，等待紙本留存","原記錄9/22；尚未確認電子檔、合格結果。"),
+ make("H04","混凝土灌漿","混凝土灌漿／取樣","","2026-10-10","","原紀錄已辦結","-預計10/10取樣","原記錄9/12；實際日期、結果及電子檔未載。"),
+ make("H05","鋼筋取樣","B3鋼筋取樣","地下第三層","","","待核對","等候紙本留存","原記錄10/20，未明示實際取樣日期。"),
+ ...legacy["67"].rows.map((r,i)=>make("H0"+(i+6),"機電材料",r.item,"","","",r.status==="已辦結"?"原紀錄已辦結":"待核對",r.content,"原紀錄："+r.id+"；原追蹤描述可能涉及其他工項，請核對。")),
+ ...["第一節","第二節","第三節","第四節","第五節"].map((s,i)=>make("S0"+(i+1),"鋼構抽查","鋼構抽查",s,"","",i<2?"待核對":"待排程","",i<2?"原機電材料備註提及第一、二節UT已完成；正式查驗日期與範圍待確認。":"")),
+ make("E01","機電配電箱","配電箱查驗")
+];
+let records=[],category="",editing=null,ready=false,days=7;
+function validate(list){
+ if(!Array.isArray(list))throw Error("不是查驗陣列");
+ const seen=new Set();
+ for(const r of list){
+  if(!r||typeof r.id!=="string"||!r.id||seen.has(r.id)||typeof r.number!=="string"||!fields.every(k=>typeof r[k]==="string")||!r.category.trim()||!r.item.trim()||!statuses.includes(r.status)||!results.includes(r.result)||!returnStates.includes(r.returned)||!archiveStates.includes(r.archived)||!dateValid(r.planned)||!dateValid(r.actual))throw Error("資料格式錯誤或ID重複");
+  seen.add(r.id);
+ }
+ return list;
+}
+function save(next){
+ try{validate(next);localStorage.setItem(KEY,JSON.stringify(next));}
+ catch(e){alert("儲存失敗："+e.message);return false;}
+ records=next;ready=true;render();return true;
+}
+function load(){
+ try{
+  const n=Number(localStorage.getItem(DAYS));days=Number.isInteger(n)&&n>=1&&n<=60?n:7;
+  $("days").value=days;
+  const raw=localStorage.getItem(KEY);
+  if(raw===null){if(!save(seed))throw Error("無法初始化");}
+  else{records=validate(JSON.parse(raw));ready=true;render();}
+ }catch(e){ready=false;$("notice").textContent="讀取失敗，已停止編輯以保護原資料："+e.message;$("add").disabled=true;$("import").disabled=true;$("export").disabled=true;$("rows").innerHTML="";}
+}
+function statusTag(r){
+ const d=r.planned?diff(r.planned):null;
+ if(!open(r))return [r.status,"good"];
+ if(d===null)return [r.status==="待核對"?"待核對／未排定":"未排定","muted"];
+ if(d<0)return ["逾期 "+(-d)+" 天","bad"];
+ if(d===0)return ["今日查驗","bad"];
+ if(d<=days)return ["剩餘 "+d+" 天","warn"];
+ return [r.status,""];
+}
+function render(){
+ const cats=[...new Set([...baseCategories,...records.map(r=>r.category)])];
+ $("categoryList").innerHTML=cats.map(c=>'<option value="'+esc(c)+'"></option>').join("");
+ $("categories").innerHTML=["",...cats].map(c=>'<button class="'+(category===c?"selected":"")+'" data-cat="'+esc(c)+'">'+esc(c||"全部材料")+'（'+records.filter(r=>!c||r.category===c).length+'）</button>').join("");
+ const years=[...new Set([115,116,117,118,new Date().getFullYear()-1911,...records.flatMap(r=>[r.planned,r.actual]).filter(Boolean).map(d=>Number(d.slice(0,4))-1911)])].sort((a,b)=>b-a),yr=$("year").value;
+ $("year").innerHTML='<option value="">全部年度</option>'+years.map(y=>'<option value="'+y+'">'+y+' 年</option>').join("");$("year").value=yr;
+ const m=$("month").value,f=$("filter").value,q=$("search").value.trim().toLowerCase();
+ const rows=records.filter(r=>{
+  const d=r.planned||r.actual;
+  return (!category||r.category===category)&&(!yr||d&&Number(d.slice(0,4))-1911===Number(yr))&&(!m||d&&Number(d.slice(5,7))===Number(m))&&(!f||(f==="open"?open(r):f==="soon"?soon(r)||late(r):f==="files"?filesPending(r):r.status===f))&&(!q||[r.number,...fields.map(k=>r[k])].join(" ").toLowerCase().includes(q));
+ }).sort((a,b)=>Number(open(b))-Number(open(a))||(a.planned||"9999").localeCompare(b.planned||"9999"));
+ const metrics=[["待查驗／待排程",rows.filter(open).length],["近期查驗",rows.filter(soon).length],["逾期未完成",rows.filter(late).length],["已查驗／原已辦結",rows.filter(r=>!open(r)).length],["電子檔待留存",rows.filter(filesPending).length]];
+ $("cards").innerHTML=metrics.map(([k,v])=>'<div class="metric"><span>'+k+'</span><strong>'+v+' 件</strong></div>').join("");
+ $("notice").textContent="首頁連動｜全部待查驗 "+records.filter(open).length+" 件｜近期 "+records.filter(soon).length+" 件｜逾期 "+records.filter(late).length+" 件｜未排定 "+records.filter(r=>open(r)&&!r.planned).length+" 件；電子檔待留存 "+records.filter(filesPending).length+" 件。";
+ $("scope").textContent=(yr?yr+" 年":"全部年度")+"｜"+(m?m+" 月":"全部月份")+"｜"+(category||"全部材料")+"｜"+(f||"全部狀態")+"｜"+rows.length+" 筆"+(q?"｜搜尋："+q:"");
+ $("rows").innerHTML=rows.map(r=>{
+  const [tag,cls]=statusTag(r);
+  return '<tr><td>'+esc(r.number)+'<br><strong>'+esc(r.category)+'</strong></td><td>'+esc(r.location||"位置未載")+'<br><strong>'+esc(r.item)+'</strong></td><td>預計：'+roc(r.planned)+'<br>實際：'+(r.actual?roc(r.actual):"未載")+'</td><td><span class="badge '+cls+'">'+esc(tag)+'</span><br>'+esc(r.status)+'</td><td>'+esc(r.detail||"—")+'<br><span class="badge '+(r.result==="合格"?"good":r.result==="不合格"?"bad":"muted")+'">'+esc(r.result)+'</span></td><td>'+esc(r.returned)+'<br>'+esc(r.archived)+'</td><td>'+esc(r.fileRef||"—")+'<br>'+esc(r.note)+'</td><td class="no-print"><button data-edit="'+esc(r.id)+'">編輯</button><button class="danger" data-delete="'+esc(r.id)+'">刪除</button></td></tr>';
+ }).join("")||'<tr><td colspan="8">目前沒有符合條件的查驗</td></tr>';
+}
+function openEditor(id){
+ if(!ready)return;editing=id||null;const r=records.find(x=>x.id===id);
+ $("editorTitle").textContent=r?"編輯 "+r.number:"新增查驗";
+ const defaults={category:category||"混凝土灌漿",status:"待排程",result:"未判定",returned:"未回傳",archived:"未歸檔"};
+ fields.forEach(k=>$(k).value=r?r[k]:defaults[k]||"");$("editor").showModal();
+}
+$("form").onsubmit=e=>{
+ e.preventDefault();if(!ready)return;
+ const old=records.find(r=>r.id===editing);
+ const id=old?old.id:"R"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+ const r={id,number:old?old.number:"MT-"+today().replaceAll("-","")+"-"+id.split("-").pop().toUpperCase()};
+ fields.forEach(k=>r[k]=$(k).value.trim());
+ if(!r.category||!r.item)return alert("請填類別及抽查項目");
+ if(r.status==="待排程"&&r.planned)r.status="待查驗";
+ if(r.status==="待查驗"&&!r.planned)return alert("請填預計查驗日期，或選擇待排程");
+ if(r.status==="已查驗"&&!r.actual)return alert("已查驗請填實際查驗日期");
+ if(r.result==="不合格"&&r.status==="已查驗")return alert("不合格請選擇待複查");
+ if(r.archived==="已歸檔"&&r.returned!=="已回傳")return alert("已歸檔請確認電子檔已回傳");
+ if(save([...records.filter(x=>x.id!==id),r]))$("editor").close();
+};
+$("categories").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){category=b.dataset.cat;render();}};
+$("rows").onclick=e=>{if(!ready)return;const a=e.target.closest("[data-edit]"),b=e.target.closest("[data-delete]");if(a)openEditor(a.dataset.edit);if(b){const r=records.find(x=>x.id===b.dataset.delete);if(r&&confirm("確定刪除「"+r.item+"」？"))save(records.filter(x=>x.id!==r.id));}};
+$("add").onclick=()=>openEditor(null);$("cancel").onclick=()=>$("editor").close();
+$("month").innerHTML='<option value="">全部月份</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 月</option>').join("");
+for(const [id,list] of [["status",statuses],["result",results],["returned",returnStates],["archived",archiveStates]])$(id).innerHTML=list.map(x=>'<option>'+x+'</option>').join("");
+$("filter").innerHTML+=statuses.map(s=>'<option>'+s+'</option>').join("");
+["year","month","filter"].forEach(id=>$(id).onchange=render);$("search").oninput=render;
+$("days").onchange=()=>{const n=Number($("days").value);if(!Number.isInteger(n)||n<1||n>60){$("days").value=days;return;}try{localStorage.setItem(DAYS,String(n));days=n;render();}catch(e){$("days").value=days;alert("提醒天數儲存失敗");}};
+$("reset").onclick=()=>{category="";["year","month","filter","search"].forEach(id=>$(id).value="");render();};
+$("export").onclick=()=>{if(!ready)return;const url=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="材料查驗_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("import").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const next=validate(JSON.parse(await f.text()));if(confirm("匯入 "+next.length+" 筆，將取代現有 "+records.length+" 筆，已完成備份？"))save(next);}catch(err){alert("匯入失敗："+err.message);}finally{e.target.value="";}};
+$("print").onclick=()=>window.print();
+$("history").innerHTML=Object.values(legacy).map(g=>'<details class="older"><summary>'+esc(g.title)+'｜'+esc(g.date)+'</summary><p>'+esc(g.location)+'｜'+esc(g.progress)+'｜'+esc(g.milestone)+'</p><ul>'+g.highlights.map(h=>'<li>'+esc(h)+'</li>').join("")+'</ul><div class="scroll"><table><thead><tr><th>原日期／編號</th><th>原項目</th><th>原內容</th><th>原狀態</th></tr></thead><tbody>'+g.rows.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.item)+'</td><td>'+esc(r.content)+'</td><td>'+esc(r.status)+'</td></tr>').join("")+'</tbody></table></div></details>').join("");
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===DAYS){if($("editor").open){$("editor").close();alert("其他分頁已更新，請重新開啟編輯。");}load();}});
+window.addEventListener("focus",()=>{if(ready&&!$("editor").open)render();});
+load();
+</script>
+</body>
+</html>

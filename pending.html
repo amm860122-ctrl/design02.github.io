@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>待審文件管理｜信友堂工程</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f5;color:#243e50;font:14px/1.6 "Microsoft JhengHei",sans-serif}
+header{background:#16354a;color:white;padding:20px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:25px}header p{margin:0;color:#d4e1e9}
+a{color:#2d6da0;text-decoration:none}header a{color:white;border:1px solid #829cac;border-radius:7px;padding:8px 12px}
+main{max-width:1450px;margin:auto;padding:20px 3%}
+.panel,.card{background:white;border:1px solid #dce4ea;border-radius:10px;padding:16px;margin-bottom:15px}
+h2{font-size:17px;margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{border-top:3px solid #3d718e}.card strong{display:block;font-size:26px}.card span{color:#617583;font-size:13px}
+.card:nth-child(2){border-top-color:#c49643}.card:nth-child(3){border-top-color:#b85252}.card:nth-child(4){border-top-color:#26795f}.card:nth-child(5){border-top-color:#b85252}
+.filters{display:flex;flex-wrap:wrap;gap:9px;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid #ccd6dc;background:#fff;border-radius:6px;padding:9px}
+button{cursor:pointer;white-space:nowrap}button:hover{border-color:#3973a2}.primary{background:#16354a;color:white;border-color:#16354a}.danger{color:#b85252}
+.grow{flex:1;min-width:170px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:10px 7px;border-bottom:1px solid #dce4ea;vertical-align:top;overflow-wrap:anywhere}th{background:#edf2f5;white-space:nowrap}
+.badge{display:inline-block;padding:3px 7px;border-radius:4px;background:#fff3dc;color:#966819;white-space:nowrap}.approved{background:#e1f3e8;color:#24714d}.returned,.late{background:#fbe9e9;color:#b85252}.muted{color:#66798a}.notice{background:#fff7e4;border:1px solid #ead9ac;border-radius:7px;padding:10px;margin-bottom:14px}
+dialog{border:1px solid #cbd5df;border-radius:12px;width:min(720px,94vw);padding:20px;max-height:90vh;color:#243e50}dialog::backdrop{background:#142e4380}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+@media(max-width:750px){.cards{grid-template-columns:repeat(2,1fr)}table{min-width:900px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+@page{size:A4 portrait;margin:10mm}
+@media print{body{background:white;font-size:10pt}header{background:white;color:#16354a;padding:0 0 8px;border-bottom:2px solid #16354a}header p{color:#243e50}header a,.no-print,dialog{display:none!important}main{padding:10px 0}.cards{grid-template-columns:repeat(5,1fr);gap:5px}.card,.panel{padding:7px;margin-bottom:8px}.card strong{font-size:16pt}.card span{font-size:8pt}.scroll{overflow:visible}table{min-width:0;font-size:8pt}th,td{padding:5px 3px}th{white-space:normal}tr{break-inside:avoid}thead{display:table-header-group}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div><h1>待審文件管理</h1><p>信友堂工程｜送審及審查追蹤</p></div><a href="index.html">返回首頁</a></header>
+<main>
+<div class="notice" id="message" role="status"></div>
+<div class="cards" id="cards"></div>
+<section class="panel">
+<h2>文件查詢</h2>
+<p id="scope" class="muted"></p>
+<div class="filters no-print">
+<label>年度<select id="year"></select></label>
+<label>月份<select id="month"></select></label>
+<label>狀態<select id="filter"><option value="">全部狀態</option><option value="open">全部未結案</option></select></label>
+<label class="grow">關鍵字<input id="search" placeholder="文件編號、名稱、類別、備註"></label>
+<button id="reset">重設</button>
+<button class="primary" id="add">＋ 新增文件</button>
+<button id="export">匯出備份</button>
+<button id="import">匯入備份</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<button id="print">列印 / PDF</button>
+</div>
+</section>
+<section class="panel">
+<h2>送審文件清單</h2>
+<div class="scroll"><table>
+<thead><tr><th>編號／送審日</th><th>送審項目／類別</th><th>預計送審日</th><th>狀態</th><th>核准日期</th><th>紙本回饋</th><th>備註</th><th class="no-print">操作</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</section>
+</main>
+<dialog id="editor">
+<form id="form">
+<h2 id="editorTitle">新增文件</h2>
+<div class="form-grid">
+<label>文件編號<input id="number" placeholder="可留空"></label>
+<label>類別<input id="category" placeholder="建築／機電／其他"></label>
+<label class="wide">送審項目（必填）<input id="name" required></label>
+<label>送審日期<input id="date" type="date"></label>
+<label>預計送審日期<input id="due" type="date"></label>
+<label>審查狀態<select id="status"></select></label>
+<label>核准日期<input id="approvedDate" type="date"></label>
+<label class="wide">紙本回饋<input id="paper" placeholder="等待中／已查收"></label>
+<label class="wide">審查意見／備註<textarea id="note" rows="4"></textarea></label>
+</div>
+<div class="actions"><button type="button" id="cancel">取消</button><button type="submit" class="primary">儲存文件</button></div>
+</form>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="pending_records_v1";
+const statuses=["尚未送審","審核中","退回修正","待核對","已核准"];
+const fields=["number","category","name","date","due","status","approvedDate","paper","note"];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function roc(d){return d?Number(d.slice(0,4))-1911+"/"+d.slice(5,7)+"/"+d.slice(8,10):"—";}
+const seed=[
+["發電機廠驗計畫書","機電","2026-11-20","","已核准","2026-10-08","等待中","原始紀錄核准日早於送審日，請核對。"],
+["給水、汙廢水、雨水泵浦送審","機電","2026-11-20","","已核准","2026-10-08","等待中","原始紀錄核准日早於送審日，請核對。"],
+["閥類送審-2","機電","2026-11-20","","已核准","2026-10-08","等待中","原始紀錄核准日早於送審日，請核對。"],
+["發電機廠驗計畫書","機電","2026-11-20","","已核准","2026-10-08","等待中","原始重複紀錄保留；核准日早於送審日，請核對。"],
+["B1F版機電施工圖","機電","","2026-12-07","尚未送審","","等待中","B1F施工前須完成送審；原狀態審核中，送審欄為尚未送審。"],
+["B2F版機電施工圖","機電","2026-11-20","2026-11-07","待核對","","等待中","B2F施工前須完成送審；原標示已核准，但未勾選且核准日空白。"],
+["模板施工計畫書 (模板工程)","建築","","","尚未送審","","等待中","原狀態審核中，送審欄為尚未送審。"],
+["施工計畫書 (鷹架工程)","建築","2026-10-13","","已核准","2026-10-16","115.10.27 已查收",""],
+["B3F版機電施工圖","機電","2026-10-07","","已核准","2026-10-08","已查收",""],
+["鋼梁開孔施工圖","建築","2026-09-09","","已核准","2026-10-06","已查收",""],
+["筏基施工圖","建築","2026-08-18","","已核准","2026-08-28","已查收",""],
+["避雷設備","機電","2026-08-05","","已核准","2026-08-05","已查收",""],
+["防火填塞設備","機電","2026-08-05","","已核准","2026-08-05","已查收",""],
+["FS鋼筋施工圖","建築","2026-06-17","","已核准","2026-06-23","已查收",""]
+].map(([name,category,date,due,status,approvedDate,paper,note],i)=>({id:"legacy-"+(i+1),number:"",name,category,date,due,status,approvedDate,paper,note}));
+let records=[],editing=null,ready=false;
+const outstanding=r=>r.status!=="已核准";
+const overdue=r=>!r.date&&r.due&&r.due<today()&&outstanding(r);
+function validDate(x){if(x==="")return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const d=new Date(x+"T00:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===x;}
+function validate(data){
+ if(!Array.isArray(data))throw Error("備份不是文件陣列");
+ const ids=new Set();
+ for(const r of data){
+  if(!r||typeof r.id!=="string"||!r.id||ids.has(r.id)||!fields.every(k=>typeof r[k]==="string")||!r.name.trim()||!statuses.includes(r.status)||!["date","due","approvedDate"].every(k=>validDate(r[k])))throw Error("資料格式不符或編號重複");
+  ids.add(r.id);
+ }
+ return data;
+}
+function save(next){
+ try{
+  validate(next);localStorage.setItem(KEY,JSON.stringify(next));records=next;ready=true;
+  try{localStorage.setItem("pendingCount",String(records.filter(outstanding).length));}catch(e){console.warn(e);}
+  render();return true;
+ }catch(e){alert("儲存失敗，原資料未主動刪除："+e.message);return false;}
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===null){if(!save(seed))throw Error("無法初始化");}
+  else{records=validate(JSON.parse(raw));ready=true;render();}
+ }catch(e){ready=false;$("message").textContent="讀取失敗，為保護原資料已停止編輯："+e.message;$("add").disabled=true;$("import").disabled=true;$("export").disabled=true;$("rows").innerHTML="";}
+}
+function render(){
+ const old=$("year").value;
+ const dates=records.map(r=>r.date||r.due||r.approvedDate).filter(Boolean);
+ const years=[...new Set([115,116,117,118,new Date().getFullYear()-1911,...dates.map(d=>Number(d.slice(0,4))-1911)])].sort((a,b)=>b-a);
+ $("year").innerHTML='<option value="">全部年度</option>'+years.map(y=>'<option value="'+y+'">'+y+' 年</option>').join("");
+ $("year").value=old;
+ const year=$("year").value,month=$("month").value,status=$("filter").value,q=$("search").value.trim().toLowerCase();
+ const rows=records.filter(r=>{
+  const d=r.date||r.due||r.approvedDate;
+  return (!year||d&&Number(d.slice(0,4))-1911===Number(year))&&(!month||d&&Number(d.slice(5,7))===Number(month))&&(!status||(status==="open"?outstanding(r):r.status===status))&&(!q||fields.map(k=>r[k]).join(" ").toLowerCase().includes(q));
+ }).sort((a,b)=>(b.date||b.due||"").localeCompare(a.date||a.due||""));
+ const n=records.filter(outstanding).length;
+ $("message").textContent="首頁連動｜全部未結案 "+n+" 件（含未送審、審核中、退回、待核對）｜資料已儲存於本機";
+ $("scope").textContent=(year?year+" 年":"全部年度")+"｜"+(month?month+" 月":"全部月份")+"｜"+(status==="open"?"全部未結案":status||"全部狀態")+"｜"+rows.length+" 筆"+(q?"｜搜尋："+q:"");
+ const cards=[["文件總數",rows.length],["待審／未結案",rows.filter(outstanding).length],["退回修正",rows.filter(r=>r.status==="退回修正").length],["已核准",rows.filter(r=>!outstanding(r)).length],["未送審逾期",rows.filter(overdue).length]];
+ $("cards").innerHTML=cards.map(([k,v])=>'<div class="card"><span>'+k+'</span><strong>'+v+' 件</strong></div>').join("");
+ $("rows").innerHTML=rows.map(r=>'<tr><td>'+esc(r.number||"—")+'<br>'+ (r.date?roc(r.date):"尚未送審")+'</td><td><strong>'+esc(r.name)+'</strong><br><span class="muted">'+esc(r.category||"—")+'</span></td><td>'+roc(r.due)+(overdue(r)?'<br><span class="badge late">逾期未送審</span>':'')+'</td><td><span class="badge '+(r.status==="已核准"?"approved":r.status==="退回修正"?"returned":"")+'">'+esc(r.status)+'</span></td><td>'+roc(r.approvedDate)+'</td><td>'+esc(r.paper||"—")+'</td><td>'+esc(r.note||"—")+'</td><td class="no-print"><button data-edit="'+esc(r.id)+'">編輯</button> <button class="danger" data-delete="'+esc(r.id)+'">刪除</button></td></tr>').join("")||'<tr><td colspan="8">目前沒有符合條件的文件</td></tr>';
+}
+function openEditor(id){
+ if(!ready)return;
+ editing=id||null;
+ const r=records.find(x=>x.id===id);
+ $("editorTitle").textContent=r?"編輯文件":"新增文件";
+ for(const k of fields)$(k).value=r?r[k]:k==="status"?"尚未送審":k==="paper"?"等待中":"";
+ $("editor").showModal();
+}
+$("form").onsubmit=e=>{
+ e.preventDefault();if(!ready)return;
+ const id=editing||("doc-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+ const r={id};for(const k of fields)r[k]=$(k).value.trim();
+ if(!r.name)return alert("請填送審項目");
+ if(!r.date&&!["尚未送審","待核對"].includes(r.status))return alert("請填送審日期");
+ if(r.status==="已核准"&&!r.approvedDate)return alert("已核准請填核准日期");
+ if(r.approvedDate&&r.date&&r.approvedDate<r.date&&!confirm("核准日期早於送審日期，仍要儲存？"))return;
+ if(save([...records.filter(x=>x.id!==id),r]))$("editor").close();
+};
+$("rows").onclick=e=>{
+ const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
+ if(edit)openEditor(edit.dataset.edit);
+ if(del&&ready){const r=records.find(x=>x.id===del.dataset.delete);if(r&&confirm("確定刪除「"+r.name+"」？"))save(records.filter(x=>x.id!==r.id));}
+};
+$("add").onclick=()=>openEditor(null);
+$("cancel").onclick=()=>$("editor").close();
+$("month").innerHTML='<option value="">全部月份</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 月</option>').join("");
+$("filter").innerHTML+=statuses.map(s=>'<option>'+s+'</option>').join("");
+$("status").innerHTML=statuses.map(s=>'<option>'+s+'</option>').join("");
+["year","month","filter"].forEach(id=>$(id).onchange=render);
+$("search").oninput=render;
+$("reset").onclick=()=>{["year","month","filter","search"].forEach(id=>$(id).value="");render();};
+$("export").onclick=()=>{
+ if(!ready)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="待審文件_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const next=validate(JSON.parse(await f.text()));if(confirm("匯入 "+next.length+" 筆，將取代現有 "+records.length+" 筆。已備份目前資料？"))save(next);}catch(err){alert("匯入失敗："+err.message);}finally{e.target.value="";}
+};
+$("print").onclick=()=>window.print();
+window.addEventListener("storage",e=>{
+ if(e.key===KEY){
+  if($("editor").open){$("editor").close();alert("其他分頁已更新資料，請重新開啟編輯。");}
+  load();
+ }
+});
+load();
+</script>
+</body>
+</html>
