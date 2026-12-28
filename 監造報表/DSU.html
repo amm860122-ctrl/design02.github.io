@@ -1,7 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-sup-auth="pending">
 <head>
+<!-- Design02 Google sign-in gate -->
+<style>html[data-sup-auth] body{visibility:hidden!important}html[data-sup-auth="pending"]::before{content:"Google 登入驗證中；若持續等待，請重新整理或確認網路。";position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#edf2f7;color:#16324f;padding:24px;font:600 16px system-ui,sans-serif;z-index:2147483646}</style>
+<link rel="stylesheet" href="../auth/account.css">
+<script type="module" src="../auth/guard.js"></script>
+<!-- End Design02 Google sign-in gate -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSU｜建築工程監造報表</title>
