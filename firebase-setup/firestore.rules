@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+    function admin() {
+      return googleUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function isOwner(uid) { return googleUser() && request.auth.uid == uid; }
+    function identity(d) {
+      return googleUser()
+        && d.uid == request.auth.uid
+        && d.email == request.auth.token.email
+        && d.name == request.auth.token.get('name', '');
+    }
+    function ownEvent(id) {
+      return googleUser()
+        && id == request.auth.uid + '_' + string(request.auth.token.auth_time);
+    }
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+    match /loginLogs/{id} {
+      allow get: if ownEvent(id) || admin();
+      allow list: if admin();
+      allow create: if ownEvent(id)
+        && request.resource.data.keys().hasAll(['uid','email','name','authTime','recordedAt','device'])
+        && request.resource.data.keys().hasOnly(['uid','email','name','authTime','recordedAt','device'])
+        && identity(request.resource.data)
+        && request.resource.data.authTime == request.auth.token.auth_time
+        && request.resource.data.recordedAt == request.time
+        && request.resource.data.device in ['手機','平板','電腦'];
+      allow update, delete: if false;
+    }
+    match /members/{uid} {
+      function validMember() {
+        return isOwner(uid)
+          && request.resource.data.keys().hasAll(['uid','email','name','firstAuthTime','lastAuthTime','updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid','email','name','firstAuthTime','lastAuthTime','updatedAt'])
+          && identity(request.resource.data)
+          && request.resource.data.lastAuthTime == request.auth.token.auth_time
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get: if isOwner(uid) || admin();
+      allow list: if admin();
+      allow create: if validMember()
+        && request.resource.data.firstAuthTime == request.auth.token.auth_time;
+      allow update: if validMember()
+        && request.resource.data.firstAuthTime == resource.data.firstAuthTime
+        && request.resource.data.lastAuthTime >= resource.data.lastAuthTime;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
